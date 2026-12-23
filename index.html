@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bíblia em um ano</title>
+<meta name="claude:search" content="Plano de leitura da Bíblia inteira em um ano, de Gênesis a Apocalipse, com a leitura de cada dia de 2027. Marque capítulos e dias como lidos, veja o progresso num quadro com os 365 dias e pule para qualquer data. Parecido com um rastreador de hábitos ou um plano anual de leitura bíblica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f4f2,#14090c);--card:light-dark(#fff,#22131a);--ink:light-dark(#1f1215,#f3ece9);--mute:light-dark(#6b5a5e,#b9a7ab);--line:light-dark(#e6dcdc,#3a2730);--wine:#5b1a24;--acc:#e8b64a;--done:light-dark(#2f7a5b,#3f9e74);--curo:light-dark(#5b1a24,#e8b64a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--wine);color:#fbf3ee;padding:28px 16px 88px}
+.w{max-width:960px;margin:0 auto}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,50px)}
+header p{margin:8px 0 0;color:#e9d6d2}
+.bar{height:10px;background:rgba(255,255,255,.18);border-radius:6px;margin-top:18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:15px;color:#f1e3df}
+.stats b{color:#fff;font-size:18px}
+main{margin-top:-64px;padding:0 16px 48px}
+.today{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 10px 30px rgba(40,10,15,.15)}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav h2{font-size:30px;flex:1 1 12em}
+.nav small{display:block;font:500 14px Inter,sans-serif;color:var(--mute)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.prim{background:var(--wine);color:#fff;border-color:var(--wine)}
+.prim.on{background:var(--done);border-color:var(--done)}
+.ref{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(26px,5vw,38px);font-weight:700;margin:18px 0 6px;line-height:1.15}
+.chs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chs button{min-width:44px;padding:0 12px}
+.chs button.on{background:var(--done);border-color:var(--done);color:#fff}
+.note{color:var(--mute);font-size:14px;margin:0 0 14px}
+section{margin-top:34px}
+section h2{font-size:28px;margin-bottom:12px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.mo h3{margin:0 0 6px;font:600 14px Inter,sans-serif;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.grid button{min-height:34px;padding:0;font-size:13px;border-radius:7px}
+.grid button.late{border-color:var(--acc)}
+.grid button.part{box-shadow:inset 0 -4px 0 var(--acc)}
+.grid button.on{background:var(--done);border-color:var(--done);color:#fff}
+.grid button.cur{outline:2px solid var(--curo);outline-offset:1px}
+.jump{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+input[type=date]{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:14px}
+footer{color:var(--mute);font-size:13px;margin-top:30px}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Bíblia em um ano</h1>
+<p>Gênesis a Apocalipse em 2027: 1.189 capítulos, cerca de 3 por dia.</p>
+<div class="bar"><i id="bar"></i></div>
+<div class="stats" id="stats"></div>
+</div></header>
+<main><div class="w">
+<div class="today">
+<div class="nav">
+<button id="prev" aria-label="Dia anterior">‹</button>
+<h2 id="dayTitle"></h2>
+<button id="next" aria-label="Próximo dia">›</button>
+<button id="hoje">Hoje</button>
+</div>
+<div class="ref" id="ref"></div>
+<p class="note" id="info"></p>
+<div class="chs" id="chs"></div>
+<button class="prim" id="mark"></button>
+</div>
+<section>
+<h2>O ano inteiro</h2>
+<div class="jump"><label for="pick">Ir para a data</label><input type="date" id="pick" min="2027-01-01" max="2027-12-31"></div>
+<div class="months" id="months"></div>
+<div class="key"><span>Verde: dia lido</span><span>Traço amarelo: começou o dia</span><span>Borda amarela: dia que passou sem leitura</span></div>
+</section>
+<footer>Seu progresso fica salvo neste aparelho. O app mostra só as referências; leia na sua Bíblia.</footer>
+</div></main>
+<script>
+{
+const BK=[["Gênesis",50],["Êxodo",40],["Levítico",27],["Números",36],["Deuteronômio",34],["Josué",24],["Juízes",21],["Rute",4],["1 Samuel",31],["2 Samuel",24],["1 Reis",22],["2 Reis",25],["1 Crônicas",29],["2 Crônicas",36],["Esdras",10],["Neemias",13],["Ester",10],["Jó",42],["Salmos",150],["Provérbios",31],["Eclesiastes",12],["Cantares",8],["Isaías",66],["Jeremias",52],["Lamentações",5],["Ezequiel",48],["Daniel",12],["Oseias",14],["Joel",3],["Amós",9],["Obadias",1],["Jonas",4],["Miqueias",7],["Naum",3],["Habacuque",3],["Sofonias",3],["Ageu",2],["Zacarias",14],["Malaquias",4],["Mateus",28],["Marcos",16],["Lucas",24],["João",21],["Atos",28],["Romanos",16],["1 Coríntios",16],["2 Coríntios",13],["Gálatas",6],["Efésios",6],["Filipenses",4],["Colossenses",4],["1 Tessalonicenses",5],["2 Tessalonicenses",3],["1 Timóteo",6],["2 Timóteo",4],["Tito",3],["Filemom",1],["Hebreus",13],["Tiago",5],["1 Pedro",5],["2 Pedro",3],["1 João",5],["2 João",1],["3 João",1],["Judas",1],["Apocalipse",22]];
+// Plano diário: [primeiro capítulo, último capítulo], contando os 1.189 capítulos a partir de 0.
+const PLAN=[[0, 3], [4, 6], [7, 9], [10, 13], [14, 17], [18, 19], [20, 23], [24, 24], [25, 26], [27, 29], [30, 31], [32, 34], [35, 36], [37, 39], [40, 41], [42, 44], [45, 46], [47, 50], [51, 53], [54, 56], [57, 59], [60, 62], [63, 65], [66, 68], [69, 71], [72, 74], [75, 77], [78, 79], [80, 81], [82, 84], [85, 87], [88, 89], [90, 93], [94, 96], [97, 99], [100, 102], [103, 103], [104, 106], [107, 109], [110, 112], [113, 114], [115, 116], [117, 118], [119, 120], [121, 122], [123, 123], [124, 126], [127, 129], [130, 131], [132, 134], [135, 137], [138, 139], [140, 142], [143, 144], [145, 147], [148, 149], [150, 151], [152, 154], [155, 156], [157, 159], [160, 162], [163, 165], [166, 169], [170, 173], [174, 176], [177, 180], [181, 182], [183, 184], [185, 188], [189, 192], [193, 195], [196, 198], [199, 201], [202, 204], [205, 207], [208, 209], [210, 212], [213, 215], [216, 218], [219, 220], [221, 223], [224, 227], [228, 230], [231, 233], [234, 237], [238, 240], [241, 244], [245, 248], [249, 250], [251, 252], [253, 255], [256, 258], [259, 261], [262, 265], [266, 269], [270, 272], [273, 277], [278, 279], [280, 282], [283, 285], [286, 288], [289, 289], [290, 292], [293, 294], [295, 297], [298, 298], [299, 301], [302, 303], [304, 306], [307, 308], [309, 311], [312, 313], [314, 316], [317, 319], [320, 322], [323, 325], [326, 328], [329, 330], [331, 333], [334, 337], [338, 339], [340, 341], [342, 343], [344, 344], [345, 346], [347, 349], [350, 353], [354, 355], [356, 360], [361, 362], [363, 365], [366, 370], [371, 373], [374, 377], [378, 381], [382, 386], [387, 389], [390, 393], [394, 396], [397, 399], [400, 402], [403, 405], [406, 409], [410, 412], [413, 415], [416, 419], [420, 421], [422, 423], [424, 425], [426, 430], [431, 434], [435, 440], [441, 443], [444, 446], [447, 450], [451, 453], [454, 456], [457, 460], [461, 464], [465, 467], [468, 469], [470, 473], [474, 476], [477, 482], [483, 487], [488, 495], [496, 499], [500, 506], [507, 511], [512, 514], [515, 520], [521, 526], [527, 532], [533, 538], [539, 545], [546, 548], [549, 553], [554, 555], [556, 560], [561, 566], [567, 569], [570, 576], [577, 581], [582, 583], [584, 586], [587, 593], [594, 596], [597, 597], [598, 601], [602, 612], [613, 617], [618, 624], [625, 629], [630, 632], [633, 635], [636, 638], [639, 641], [642, 643], [644, 647], [648, 649], [650, 652], [653, 655], [656, 658], [659, 662], [663, 666], [667, 671], [672, 677], [678, 681], [682, 686], [687, 689], [690, 694], [695, 700], [701, 704], [705, 708], [709, 712], [713, 716], [717, 720], [721, 723], [724, 727], [728, 733], [734, 738], [739, 743], [744, 746], [747, 749], [750, 752], [753, 756], [757, 760], [761, 764], [765, 767], [768, 771], [772, 774], [775, 776], [777, 780], [781, 783], [784, 788], [789, 792], [793, 794], [795, 796], [797, 799], [800, 801], [802, 805], [806, 809], [810, 813], [814, 817], [818, 819], [820, 822], [823, 824], [825, 828], [829, 831], [832, 834], [835, 837], [838, 840], [841, 843], [844, 846], [847, 849], [850, 852], [853, 854], [855, 857], [858, 860], [861, 866], [867, 871], [872, 877], [878, 881], [882, 886], [887, 893], [894, 899], [900, 904], [905, 908], [909, 913], [914, 919], [920, 925], [926, 930], [931, 933], [934, 936], [937, 938], [939, 940], [941, 942], [943, 944], [945, 947], [948, 949], [950, 951], [952, 953], [954, 954], [955, 956], [957, 958], [959, 961], [962, 962], [963, 965], [966, 966], [967, 968], [969, 970], [971, 972], [973, 973], [974, 975], [976, 977], [978, 979], [980, 981], [982, 982], [983, 984], [985, 986], [987, 988], [989, 991], [992, 992], [993, 994], [995, 995], [996, 997], [998, 1000], [1001, 1001], [1002, 1003], [1004, 1004], [1005, 1006], [1007, 1008], [1009, 1010], [1011, 1012], [1013, 1015], [1016, 1018], [1019, 1020], [1021, 1022], [1023, 1025], [1026, 1027], [1028, 1029], [1030, 1031], [1032, 1033], [1034, 1036], [1037, 1038], [1039, 1041], [1042, 1044], [1045, 1046], [1047, 1049], [1050, 1053], [1054, 1055], [1056, 1059], [1060, 1062], [1063, 1066], [1067, 1070], [1071, 1072], [1073, 1075], [1076, 1078], [1079, 1082], [1083, 1086], [1087, 1090], [1091, 1094], [1095, 1097], [1098, 1101], [1102, 1104], [1105, 1107], [1108, 1111], [1112, 1116], [1117, 1121], [1122, 1125], [1126, 1130], [1131, 1134], [1135, 1139], [1140, 1142], [1143, 1145], [1146, 1148], [1149, 1152], [1153, 1157], [1158, 1161], [1162, 1166], [1167, 1169], [1170, 1175], [1176, 1180], [1181, 1184], [1185, 1188]];
+const CH=[];BK.forEach(([n,c],b)=>{for(let i=1;i<=c;i++)CH.push([b,i])});
+const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const SEM=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const KEY="biblia-ano-2027";
+let read=new Set();
+try{read=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...read]))}catch(e){}};
+const $=i=>document.getElementById(i);
+const dateOf=d=>new Date(2027,0,1+d);
+const dayOf=dt=>Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(2027,0,1))/864e5);
+const todayIdx=()=>Math.min(364,Math.max(0,dayOf(new Date())));
+const chs=d=>{const[a,b]=PLAN[d],r=[];for(let i=a;i<=b;i++)r.push(i);return r};
+const ref=d=>{const g=[];for(const i of chs(d)){const[b,c]=CH[i],l=g[g.length-1];if(l&&l.b===b)l.e=c;else g.push({b,s:c,e:c})}
+ return g.map(x=>BK[x.b][1]===1?BK[x.b][0]:BK[x.b][0]+" "+(x.s===x.e?x.s:x.s+"–"+x.e)).join(" · ")};
+const short=n=>{const m=n.match(/^(\d )?(.*)$/);return (m[1]||"")+m[2].slice(0,3)};
+const state=d=>{const c=chs(d),n=c.filter(i=>read.has(i)).length;return n===c.length?2:n?1:0};
+let cur=todayIdx();
+function render(){
+ const dt=dateOf(cur),c=chs(cur),st=state(cur),now=dayOf(new Date());
+ const multi=CH[c[0]][0]!==CH[c[c.length-1]][0];
+ const t=$("dayTitle");t.textContent="";const s=document.createElement("small");s.textContent="Dia "+(cur+1)+" de 365";
+ t.append(s,SEM[dt.getDay()]+", "+dt.getDate()+" de "+MES[dt.getMonth()]);
+ $("ref").textContent=ref(cur);
+ $("info").textContent=(now<0&&cur===0?"O plano começa em 1º de janeiro de 2027. ":"")+c.length+(c.length>1?" capítulos":" capítulo")+". Toque em cada um quando terminar.";
+ $("chs").innerHTML=c.map(i=>{const[b,n]=CH[i],on=read.has(i);return '<button data-c="'+i+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'" aria-label="'+BK[b][0]+" "+n+'">'+(multi?short(BK[b][0])+" ":"")+n+'</button>'}).join("");
+ const m=$("mark");m.textContent=st===2?"Leitura do dia feita ✓":"Marcar o dia como lido";m.classList.toggle("on",st===2);
+ $("prev").disabled=cur===0;$("next").disabled=cur===364;
+ $("pick").value="2027-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+ const pct=Math.round(read.size/1189*1000)/10;$("bar").style.width=pct+"%";
+ let done=0,late=0;for(let d=0;d<365;d++){const x=state(d);if(x===2)done++;else if(d<now)late++}
+ const st2=$("stats");st2.textContent="";
+ [["Capítulos lidos",read.size.toLocaleString("pt-BR")+" de 1.189"],["Dias completos",done+" de 365"],["Progresso",String(pct).replace(".",",")+"%"]].concat(now>0?[["Dias atrasados",String(late)]]:[]).forEach(([k,v])=>{const e=document.createElement("span"),b=document.createElement("b");b.textContent=v;e.append(k+": ",b);st2.append(e)});
+ let h="";for(let mo=0;mo<12;mo++){const f=new Date(2027,mo,1).getDay(),n=new Date(2027,mo+1,0).getDate();
+  h+='<div class="mo"><h3>'+MES[mo][0].toUpperCase()+MES[mo].slice(1)+'</h3><div class="grid">'+'<span></span>'.repeat(f);
+  for(let i=1;i<=n;i++){const d=dayOf(new Date(2027,mo,i)),x=state(d);h+='<button data-d="'+d+'" title="'+ref(d)+'" aria-label="'+i+" de "+MES[mo]+": "+ref(d)+'" class="'+(x===2?"on":x?"part":"")+(d===cur?" cur":"")+(d<now&&x!==2?" late":"")+'">'+i+'</button>'}
+  h+='</div></div>'}
+ $("months").innerHTML=h;
+}
+$("chs").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const i=+b.dataset.c;read.has(i)?read.delete(i):read.add(i);save();render()});
+$("mark").addEventListener("click",()=>{const all=state(cur)===2;chs(cur).forEach(i=>all?read.delete(i):read.add(i));save();render()});
+$("months").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;cur=+b.dataset.d;render();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
+$("prev").addEventListener("click",()=>{if(cur>0){cur--;render()}});
+$("next").addEventListener("click",()=>{if(cur<364){cur++;render()}});
+$("hoje").addEventListener("click",()=>{cur=todayIdx();render()});
+$("pick").addEventListener("change",e=>{const[y,m,d]=e.target.value.split("-").map(Number);if(y===2027){cur=dayOf(new Date(y,m-1,d));render()}});
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
+window.claude?.hot?.snapshot?.(()=>({cur}));
+const start=d=>{if(d&&Number.isInteger(d.cur))cur=d.cur;render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
