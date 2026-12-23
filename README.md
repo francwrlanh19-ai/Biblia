@@ -26,3 +26,7 @@ Ao mudar qualquer arquivo do app, aumente a versão em `CACHE` no `sw.js` para o
 - **Lembrete** (sino no topo): notificação diária (primeiro aviso às 07:00, repetindo a cada 3 horas até as 21:00 enquanto a leitura do dia não for marcada; tudo ajustável). Sem servidor, os avisos chegam com certeza com o app aberto ou em segundo plano; com o app fechado, só no Android com o app instalado e quando o sistema deixa (Periodic Background Sync). Para um aviso garantido, a tela oferece as 365 leituras como eventos de agenda (.ics) ou um evento diário no Google Agenda.
 
 O ícone é um desenho feito à mão (holy bible), em `icons/`.
+
+## Áudio (em preparação)
+
+Os capítulos são lidos com edge-tts (voz `pt-BR-FranciscaNeural`), como no app de inglês. A Bíblia inteira daria cerca de 70 horas de áudio, grande demais para o site, então o robô `.github/workflows/gerar-audio.yml` roda todo dia às 3h e mantém em `audio/` só os capítulos de 2 dias antes até 14 dias depois de hoje, apagando os antigos. O texto vem de `texto/almeida.json` (Almeida, domínio público, Projeto Gutenberg nº 62383), que ainda vai entrar.

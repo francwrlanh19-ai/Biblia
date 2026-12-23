@@ -1,0 +1,58 @@
+# Gera os áudios da Bíblia aos poucos: todo dia, faz os capítulos das próximas
+# duas semanas e apaga os dias que já passaram, para o site ficar leve.
+# Também roda quando o texto ou o script mudam, ou manualmente pela aba Actions.
+
+name: Gerar áudios da Bíblia
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # 3h da manhã em Brasília
+  push:
+    branches: [main]
+    paths:
+      - 'texto/**'
+      - 'build_audio.py'
+  workflow_dispatch:
+
+concurrency:
+  group: audio
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar o gerador de voz
+        run: pip install --quiet edge-tts
+
+      - name: Gerar os áudios
+        run: |
+          if [ -f texto/almeida.json ]; then
+            python build_audio.py
+          else
+            echo "Ainda sem texto/almeida.json; nada a gerar."
+          fi
+
+      - name: Publicar os arquivos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A audio
+          if git diff --cached --quiet; then
+            echo "Nada mudou."
+          else
+            git commit -m "Áudios da Bíblia para os próximos dias"
+            git pull --rebase origin main
+            git push origin main
+          fi

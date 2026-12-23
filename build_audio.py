@@ -1,0 +1,92 @@
+"""Gera aos poucos os áudios da Bíblia com edge-tts (mesma ideia do app de inglês).
+
+Mantém em audio/ só os capítulos da janela de dias perto de hoje
+(DIAS_ANTES antes e DIAS_DEPOIS depois, no horário de Brasília) e apaga os outros,
+para o site do GitHub Pages ficar leve.
+
+Entrada:
+  plano.json         -> [[primeiro, último], ...] capítulos de cada um dos 365 dias
+  texto/almeida.json -> lista com os 1.189 capítulos, cada um uma lista de versículos
+Saída:
+  audio/c0000.mp3 ... (um arquivo por capítulo, número = posição do capítulo na Bíblia)
+  audio/index.json    (lista dos capítulos que têm áudio agora)
+"""
+import asyncio
+import datetime
+import json
+import os
+import sys
+from zoneinfo import ZoneInfo
+
+VOZ = os.environ.get("VOZ", "pt-BR-FranciscaNeural")
+RATE = os.environ.get("RATE", "+0%")
+DIAS_ANTES = int(os.environ.get("DIAS_ANTES", "2"))
+DIAS_DEPOIS = int(os.environ.get("DIAS_DEPOIS", "14"))
+
+LIVROS = [("Gênesis",50),("Êxodo",40),("Levítico",27),("Números",36),("Deuteronômio",34),("Josué",24),("Juízes",21),("Rute",4),("1 Samuel",31),("2 Samuel",24),("1 Reis",22),("2 Reis",25),("1 Crônicas",29),("2 Crônicas",36),("Esdras",10),("Neemias",13),("Ester",10),("Jó",42),("Salmos",150),("Provérbios",31),("Eclesiastes",12),("Cantares",8),("Isaías",66),("Jeremias",52),("Lamentações",5),("Ezequiel",48),("Daniel",12),("Oseias",14),("Joel",3),("Amós",9),("Obadias",1),("Jonas",4),("Miqueias",7),("Naum",3),("Habacuque",3),("Sofonias",3),("Ageu",2),("Zacarias",14),("Malaquias",4),("Mateus",28),("Marcos",16),("Lucas",24),("João",21),("Atos",28),("Romanos",16),("1 Coríntios",16),("2 Coríntios",13),("Gálatas",6),("Efésios",6),("Filipenses",4),("Colossenses",4),("1 Tessalonicenses",5),("2 Tessalonicenses",3),("1 Timóteo",6),("2 Timóteo",4),("Tito",3),("Filemom",1),("Hebreus",13),("Tiago",5),("1 Pedro",5),("2 Pedro",3),("1 João",5),("2 João",1),("3 João",1),("Judas",1),("Apocalipse",22)]
+ORDINAIS = {"1": "Primeiro", "2": "Segundo", "3": "Terceiro"}
+CAPS = [(nome, c) for nome, n in LIVROS for c in range(1, n + 1)]
+assert len(CAPS) == 1189
+
+
+def nome_falado(nome):
+    partes = nome.split(" ", 1)
+    if partes[0] in ORDINAIS and len(partes) == 2:
+        return f"{ORDINAIS[partes[0]]} {partes[1]}" if not partes[1].startswith(("Crônicas", "Reis")) else f"{ORDINAIS[partes[0]]} livro de {partes[1]}"
+    return nome
+
+
+def capitulos_da_janela(plano, hoje):
+    d0 = (hoje - datetime.date(2027, 1, 1)).days
+    quero = set()
+    for d in range(d0 - DIAS_ANTES, d0 + DIAS_DEPOIS + 1):
+        if 0 <= d < 365:
+            a, b = plano[d]
+            quero.update(range(a, b + 1))
+    return quero
+
+
+async def sintetizar(texto, destino):
+    import edge_tts
+    for tentativa in range(4):
+        try:
+            await edge_tts.Communicate(text=texto, voice=VOZ, rate=RATE).save(destino + ".tmp")
+            os.replace(destino + ".tmp", destino)
+            return
+        except Exception as e:  # rede instável: espera e tenta de novo
+            print(f"  falhou ({e}), tentando de novo…", flush=True)
+            await asyncio.sleep(5 * (tentativa + 1))
+    raise SystemExit(f"Não consegui gerar {destino}")
+
+
+async def main():
+    plano = json.load(open("plano.json", encoding="utf-8"))
+    if not os.path.exists("texto/almeida.json"):
+        sys.exit("Falta texto/almeida.json (o texto da Bíblia).")
+    texto = json.load(open("texto/almeida.json", encoding="utf-8"))
+    assert len(texto) == 1189, "texto/almeida.json precisa ter os 1.189 capítulos"
+    hoje = datetime.datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+    quero = capitulos_da_janela(plano, hoje)
+    os.makedirs("audio", exist_ok=True)
+    apagados = 0
+    for f in os.listdir("audio"):
+        if f.startswith("c") and f.endswith(".mp3") and int(f[1:5]) not in quero:
+            os.remove(os.path.join("audio", f))
+            apagados += 1
+    novos = 0
+    for c in sorted(quero):
+        destino = f"audio/c{c:04d}.mp3"
+        if os.path.exists(destino):
+            continue
+        nome, cap = CAPS[c]
+        falado = f"{nome_falado(nome)}, capítulo {cap}.\n\n" + "\n".join(texto[c])
+        print(f"Gerando {nome} {cap}…", flush=True)
+        await sintetizar(falado, destino)
+        novos += 1
+    tem = sorted(int(f[1:5]) for f in os.listdir("audio") if f.startswith("c") and f.endswith(".mp3"))
+    json.dump({"voz": VOZ, "capitulos": tem}, open("audio/index.json", "w", encoding="utf-8"))
+    print(f"Pronto: {novos} novos, {apagados} apagados, {len(tem)} no site.")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
