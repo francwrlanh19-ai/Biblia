@@ -24,20 +24,27 @@ DIAS_ANTES = int(os.environ.get("DIAS_ANTES", "2"))
 DIAS_DEPOIS = int(os.environ.get("DIAS_DEPOIS", "14"))
 
 LIVROS = [("Gênesis",50),("Êxodo",40),("Levítico",27),("Números",36),("Deuteronômio",34),("Josué",24),("Juízes",21),("Rute",4),("1 Samuel",31),("2 Samuel",24),("1 Reis",22),("2 Reis",25),("1 Crônicas",29),("2 Crônicas",36),("Esdras",10),("Neemias",13),("Ester",10),("Jó",42),("Salmos",150),("Provérbios",31),("Eclesiastes",12),("Cantares",8),("Isaías",66),("Jeremias",52),("Lamentações",5),("Ezequiel",48),("Daniel",12),("Oseias",14),("Joel",3),("Amós",9),("Obadias",1),("Jonas",4),("Miqueias",7),("Naum",3),("Habacuque",3),("Sofonias",3),("Ageu",2),("Zacarias",14),("Malaquias",4),("Mateus",28),("Marcos",16),("Lucas",24),("João",21),("Atos",28),("Romanos",16),("1 Coríntios",16),("2 Coríntios",13),("Gálatas",6),("Efésios",6),("Filipenses",4),("Colossenses",4),("1 Tessalonicenses",5),("2 Tessalonicenses",3),("1 Timóteo",6),("2 Timóteo",4),("Tito",3),("Filemom",1),("Hebreus",13),("Tiago",5),("1 Pedro",5),("2 Pedro",3),("1 João",5),("2 João",1),("3 João",1),("Judas",1),("Apocalipse",22)]
-ORDINAIS = {"1": "Primeiro", "2": "Segundo", "3": "Terceiro"}
+FALADO = {
+    "1 Samuel": "Primeiro livro de Samuel", "2 Samuel": "Segundo livro de Samuel",
+    "1 Reis": "Primeiro livro dos Reis", "2 Reis": "Segundo livro dos Reis",
+    "1 Crônicas": "Primeiro livro das Crônicas", "2 Crônicas": "Segundo livro das Crônicas",
+    "1 Coríntios": "Primeira carta aos Coríntios", "2 Coríntios": "Segunda carta aos Coríntios",
+    "1 Tessalonicenses": "Primeira carta aos Tessalonicenses", "2 Tessalonicenses": "Segunda carta aos Tessalonicenses",
+    "1 Timóteo": "Primeira carta a Timóteo", "2 Timóteo": "Segunda carta a Timóteo",
+    "1 Pedro": "Primeira carta de Pedro", "2 Pedro": "Segunda carta de Pedro",
+    "1 João": "Primeira carta de João", "2 João": "Segunda carta de João", "3 João": "Terceira carta de João",
+}
 CAPS = [(nome, c) for nome, n in LIVROS for c in range(1, n + 1)]
 assert len(CAPS) == 1189
 
 
 def nome_falado(nome):
-    partes = nome.split(" ", 1)
-    if partes[0] in ORDINAIS and len(partes) == 2:
-        return f"{ORDINAIS[partes[0]]} {partes[1]}" if not partes[1].startswith(("Crônicas", "Reis")) else f"{ORDINAIS[partes[0]]} livro de {partes[1]}"
-    return nome
+    return FALADO.get(nome, nome)
 
 
 def capitulos_da_janela(plano, hoje):
-    d0 = (hoje - datetime.date(2027, 1, 1)).days
+    # Antes de o plano começar, conta a partir do dia 1, para já ter as primeiras semanas.
+    d0 = max(0, (hoje - datetime.date(2027, 1, 1)).days)
     quero = set()
     for d in range(d0 - DIAS_ANTES, d0 + DIAS_DEPOIS + 1):
         if 0 <= d < 365:
@@ -79,7 +86,7 @@ async def main():
         if os.path.exists(destino):
             continue
         nome, cap = CAPS[c]
-        falado = f"{nome_falado(nome)}, capítulo {cap}.\n\n" + "\n".join(texto[c])
+        falado = (f"{nome_falado(nome)}." if LIVROS[[n for n, _ in LIVROS].index(nome)][1] == 1 else f"{nome_falado(nome)}, capítulo {cap}.") + "\n\n" + "\n".join(texto[c])
         print(f"Gerando {nome} {cap}…", flush=True)
         await sintetizar(falado, destino)
         novos += 1

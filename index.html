@@ -253,6 +253,20 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 .dia .chk.on{background:var(--acc);border-color:var(--acc);color:#221a16}
 .upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:20;margin:0 auto;max-width:520px;display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--card);border:1px solid var(--acc);border-radius:18px;padding:12px 12px 12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:16px}
 .upd .prim{background:var(--acc);border-color:var(--acc);color:#221a16}
+.ler{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-bottom:10px;border:1px solid var(--acc);color:var(--acc);background:transparent;font-weight:600;font-size:16px}
+.ler svg{width:22px;height:22px}
+#v-ler{margin-top:12px}
+.voltar{background:none;border:0;color:var(--acc);padding:0;font-size:17px;min-height:44px}
+.cap{margin:26px 0 8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cap h3{margin:0;font:600 26px var(--serif)}
+.play{display:inline-flex;align-items:center;gap:8px;border-color:var(--acc);color:var(--acc);background:transparent;border-radius:30px;font-weight:600}
+.play svg{width:18px;height:18px}
+.play.on{background:var(--acc);color:#221a16}
+.semaudio{color:var(--mute);font-size:14px}
+.vv{font:19px/1.75 var(--serif);margin:0 0 10px}
+.vv sup{font:600 12px Inter,sans-serif;color:var(--acc);margin-right:4px}
+#lerMark{margin-top:26px}
+.fonte{color:var(--mute);font-size:13px;margin:18px 0 0}
 </style>
 <script>
 // Se o celular abrir a versão "para computador" (tela larga), aumenta tudo para caber na largura do aparelho.
@@ -278,10 +292,19 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 <div class="ref" id="ref"></div>
 <p class="note" id="info"></p>
 <div class="chs" id="chs" hidden></div>
+<button class="ler" id="lerBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg>Ler e ouvir</button>
 <button class="prim" id="mark"></button>
 <button class="link" id="hoje" hidden>Voltar para hoje</button>
 </div>
 <div class="mini" id="mini"></div>
+</section>
+<section class="view w" id="v-ler" hidden>
+<button class="voltar" id="lerVoltar">‹ Voltar</button>
+<p class="lead" id="lerData"></p>
+<h2 class="big" id="lerRef"></h2>
+<div id="lerTexto"><p class="lead">Carregando…</p></div>
+<button class="prim" id="lerMark"></button>
+<p class="fonte">Texto: Bíblia de João Ferreira de Almeida, edição revista e corrigida de 1911, em domínio público (Projeto Gutenberg), com a grafia da época. Áudio com voz neural, gerado aos poucos para os próximos dias.</p>
 </section>
 <section class="view w wide" id="v-plano" hidden>
 <h2 class="big">O ano inteiro</h2>
@@ -436,12 +459,34 @@ $("calPrev").addEventListener("click",()=>{if(calM>0){calM--;renderNotas()}});
 $("calNext").addEventListener("click",()=>{if(calM<11){calM++;renderNotas()}});
 $("openRem").addEventListener("click",()=>go("lembrete"));
 function refresh(){if(view==="plano")renderPlano();if(view==="notas")renderNotas();$("streakN").textContent=streakInfo().s}
+// ---------- Ler e ouvir ----------
+let lerDia=0,audioIdx=null,player=null,tocando=-1;
+async function carregarAudios(){try{const r=await fetch("audio/index.json",{cache:"no-store"});audioIdx=r.ok?new Set((await r.json()).capitulos):new Set()}catch(e){audioIdx=new Set()}}
+function pararAudio(){if(player){player.pause();player=null}tocando=-1;document.querySelectorAll(".play").forEach(b=>{b.classList.remove("on");b.lastChild.textContent=" Ouvir"})}
+function tocar(c,btn){if(tocando===c){pararAudio();return}pararAudio();player=new Audio("audio/c"+String(c).padStart(4,"0")+".mp3");tocando=c;btn.classList.add("on");btn.lastChild.textContent=" Pausar";
+ player.play().catch(()=>{pararAudio()});player.onended=()=>{const lista=chs(lerDia),i=lista.indexOf(c);pararAudio();if(i>=0&&i<lista.length-1&&audioIdx.has(lista[i+1])){const nb=document.querySelector('[data-play="'+lista[i+1]+'"]');if(nb)tocar(lista[i+1],nb)}}}
+async function renderLer(){
+ const d=lerDia,dt=dateOf(d);$("lerData").textContent=SEM[dt.getDay()]+", "+dt.getDate()+" de "+MES[dt.getMonth()]+" · Dia "+(d+1)+" de 365";$("lerRef").textContent=ref(d);
+ const st=state(d)===2;$("lerMark").textContent=st?"Leitura do dia feita ✓":"Marcar o dia como lido";$("lerMark").classList.toggle("on",st);
+ if(!audioIdx)await carregarAudios();
+ const box=$("lerTexto");box.innerHTML='<p class="lead">Carregando…</p>';
+ const partes=await Promise.all(chs(d).map(c=>fetch("texto/cap/c"+String(c).padStart(4,"0")+".json").then(r=>r.json()).catch(()=>null)));
+ if(lerDia!==d)return;
+ box.innerHTML=chs(d).map((c,k)=>{const[b,n]=CH[c],nome=BK[b][1]===1?BK[b][0]:BK[b][0]+" "+n;
+  const tem=audioIdx.has(c);
+  return '<div class="cap"><h3>'+esc(nome)+'</h3>'+(tem?'<button class="play" data-play="'+c+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Ouvir</button>':'<span class="semaudio">Áudio em breve</span>')+'</div>'+
+  (partes[k]?partes[k].map((v,i)=>'<p class="vv"><sup>'+(i+1)+'</sup>'+esc(v)+'</p>').join(""):'<p class="lead">Não consegui carregar este capítulo. Verifique a internet.</p>')}).join("");
+}
+$("lerBtn").addEventListener("click",()=>{lerDia=cur;go("ler")});
+$("lerVoltar").addEventListener("click",()=>{pararAudio();go("hoje")});
+$("lerTexto").addEventListener("click",e=>{const b=e.target.closest("[data-play]");if(b)tocar(+b.dataset.play,b)});
+$("lerMark").addEventListener("click",()=>{const all=state(lerDia)===2;chs(lerDia).forEach(i=>all?read.delete(i):read.add(i));save();render();onRead();const st=state(lerDia)===2;$("lerMark").textContent=st?"Leitura do dia feita ✓":"Marcar o dia como lido";$("lerMark").classList.toggle("on",st)});
 function render(){renderHoje();refresh()}
-function go(v,push){view=["hoje","plano","notas","lembrete"].includes(v)?v:"hoje";document.body.dataset.v=view;
+function go(v,push){if(view==="ler"&&v!=="ler")pararAudio();view=["hoje","plano","notas","lembrete","ler"].includes(v)?v:"hoje";document.body.dataset.v=view;
  document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+view);
- document.querySelectorAll("nav.tabs button").forEach(b=>{if(b.dataset.v===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ document.querySelectorAll("nav.tabs button").forEach(b=>{if(b.dataset.v===(view==="ler"?"hoje":view))b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(push!==false){const h=view==="hoje"?"":"#"+view;if(location.hash!==h)history.replaceState(null,"",h||location.pathname)}
- if(view==="lembrete")renderRem();refresh();
+ if(view==="lembrete")renderRem();if(view==="ler")renderLer();refresh();
  if(view==="plano"&&!$("busca").value){const t=document.getElementById("dia-"+todayIdx());if(t&&dayOf(new Date())>=0){t.scrollIntoView({block:"center"});return}}
  scrollTo(0,0)}
 

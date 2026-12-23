@@ -1,6 +1,6 @@
 // Service worker: guarda o app no aparelho para abrir mesmo sem internet.
 // Ao mudar qualquer arquivo do app, aumente a versão abaixo.
-const CACHE = "biblia-v10";
+const CACHE = "biblia-v11";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -17,6 +17,8 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
+  // Áudios: sempre direto da internet (o robô troca os arquivos todo dia).
+  if (new URL(req.url).pathname.includes("/audio/")) return;
   // Página: tenta a internet primeiro (para pegar a versão nova) e usa a cópia guardada se estiver sem sinal.
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); return r; })

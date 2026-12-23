@@ -27,6 +27,6 @@ Ao mudar qualquer arquivo do app, aumente a versão em `CACHE` no `sw.js` para o
 
 O ícone é um desenho feito à mão (holy bible), em `icons/`.
 
-## Áudio (em preparação)
+## Texto e áudio
 
-Os capítulos são lidos com edge-tts (voz `pt-BR-FranciscaNeural`), como no app de inglês. A Bíblia inteira daria cerca de 70 horas de áudio, grande demais para o site, então o robô `.github/workflows/gerar-audio.yml` roda todo dia às 3h e mantém em `audio/` só os capítulos de 2 dias antes até 14 dias depois de hoje, apagando os antigos. O texto vem de `texto/almeida.json` (Almeida, domínio público, Projeto Gutenberg nº 62383), que ainda vai entrar.
+Os capítulos são lidos com edge-tts (voz `pt-BR-FranciscaNeural`), como no app de inglês. A Bíblia inteira daria cerca de 70 horas de áudio, grande demais para o site, então o robô `.github/workflows/gerar-audio.yml` roda todo dia às 3h e mantém em `audio/` só os capítulos de 2 dias antes até 14 dias depois de hoje, apagando os antigos. O texto é a Almeida, edição revista e corrigida de 1911 (Lisboa), em domínio público, do Projeto Gutenberg nº 62383, com a grafia da época. `texto/almeida.json` tem os 1.189 capítulos (31.105 versículos) para o robô; `texto/cap/cNNNN.json` tem um capítulo por arquivo para o app. No cartão Hoje, o botão "Ler e ouvir" abre o texto do dia com o botão Ouvir em cada capítulo que já tem áudio.
