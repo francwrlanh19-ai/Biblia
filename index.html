@@ -6,7 +6,7 @@
 <title>Bíblia em um ano</title>
 <meta name="claude:search" content="Plano de leitura da Bíblia inteira em um ano, de Gênesis a Apocalipse, com a leitura de cada dia de 2027 num cartão. Marque capítulos como lidos, veja o ano inteiro num calendário e ative um lembrete diário. Parecido com um rastreador de hábitos ou um app de plano anual de leitura bíblica.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#5b1a24">
+<meta name="theme-color" content="#221a16">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,10 +14,10 @@
 <meta name="apple-mobile-web-app-title" content="Bíblia">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Serif:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f4f2,#14090c);--card:light-dark(#fff,#22131a);--ink:light-dark(#1f1215,#f3ece9);--mute:light-dark(#6b5a5e,#b9a7ab);--line:light-dark(#e6dcdc,#3a2730);--wine:#5b1a24;--acc:#e8b64a;--done:light-dark(#2f7a5b,#3f9e74);--curo:light-dark(#5b1a24,#e8b64a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#221a16;--card:#2e231d;--ink:#f1e6dc;--mute:#b8a596;--line:#4a382e;--wine:#7a2a14;--acc:#e8913a;--done:#e8913a;--curo:#e8913a;--serif:"Noto Serif",Georgia,serif}
+
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -82,7 +82,7 @@ footer{color:var(--mute);font-size:13px;margin-top:24px;text-align:center}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:4px;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 nav.tabs button{flex:1;max-width:160px;border:0;background:none;color:var(--mute);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px}
 nav.tabs button svg{width:22px;height:22px}
-nav.tabs button[aria-current=page]{color:var(--wine);font-weight:600}
+nav.tabs button[aria-current=page]{font-weight:600}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav.tabs button[aria-current=page]{color:var(--acc)}}
 :root[data-theme=dark] nav.tabs button[aria-current=page]{color:var(--acc)}
 .inst{position:fixed;inset:auto 0 calc(70px + env(safe-area-inset-bottom)) 0;z-index:10;padding:16px;display:flex;justify-content:center;pointer-events:none}
@@ -177,7 +177,75 @@ nav.tabs button[aria-current=page]{color:var(--wine);font-weight:600}
 :root.zoomed body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 :root.zoomed .inst{bottom:calc(76px + env(safe-area-inset-bottom))}
 :root.zoomed .inst h3{font-size:24px}
-:root.zoomed .inst p,:root.zoomed .inst ol{font-size:16px}</style>
+:root.zoomed .inst p,:root.zoomed .inst ol{font-size:16px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hbtns{display:flex;align-items:center;gap:8px}
+.streak{display:inline-flex;align-items:center;gap:4px;color:var(--acc);font-size:16px}
+.streak svg{width:22px;height:22px}
+.streak b{color:#fff}
+.hb{background:transparent;border-color:rgba(255,255,255,.25);color:#fff;width:40px;min-height:40px}
+h2.big{font:600 clamp(34px,9vw,46px)/1.1 var(--serif);margin:8px 0 8px}
+h2.big.sm{font-size:clamp(28px,7.5vw,38px);margin-top:34px}
+.lead{color:var(--mute);font-size:17px;margin:0 0 18px}
+#v-plano,#v-notas{margin-top:96px}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:30px;padding:0 18px;min-height:56px;margin-bottom:10px}
+.search svg{width:22px;height:22px;color:var(--mute);flex:none}
+.search input{flex:1;border:0;background:none;color:var(--ink);font:17px Inter,sans-serif;min-height:52px;outline:none}
+.search:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.mh{font:600 30px/1.2 var(--serif);margin:28px 0 6px}
+.mh small,.calh h3 small{font-size:.7em;color:var(--mute);font-weight:400}
+.dia{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.dia.hoje .dd{color:var(--acc)}
+.dia .open{flex:1;text-align:left;background:none;border:0;padding:0;min-height:44px;display:block;color:var(--ink)}
+.dd{display:block;color:var(--mute);font-size:16px}
+.dr{display:block;font:400 clamp(22px,6vw,28px)/1.2 var(--serif)}
+.dn{display:block;color:var(--mute);font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+.dia .cc{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:58%}
+.dia .cc button{width:48px;min-height:48px;padding:0;border-radius:50%;font-size:16px;background:transparent}
+.dia .cc button.on{background:var(--acc);border-color:var(--acc);color:#221a16;font-weight:600}
+.stk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stk div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px}
+.stk svg{width:30px;height:30px;color:var(--acc);flex:none}
+.stk b{display:block;font-size:26px;line-height:1}
+.stk span{font-size:14px;color:var(--mute)}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px 16px}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calh h3{margin:0;font:600 clamp(28px,8vw,36px) var(--serif);text-align:center}
+.calh .round{background:transparent}
+.wk,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.wk{margin:18px 0 6px;color:var(--mute);font-size:16px}
+.days button{position:relative;border:0;background:none;color:var(--ink);font-size:19px;min-height:52px;padding:0;border-radius:50%;aspect-ratio:1;max-width:52px;margin:3px auto;width:100%}
+.days button.done{background:rgba(232,145,58,.22)}
+.days button.today{box-shadow:inset 0 0 0 2px var(--acc)}
+.days button.sel{background:var(--acc);color:#221a16;font-weight:600}
+.days button.note::after{content:"";position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--acc)}
+.days button.sel.note::after{background:#221a16}
+.days button.frz{color:#9cc9e8}
+.days button.frz::before{content:"❄";position:absolute;top:1px;right:3px;font-size:11px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;color:var(--mute);font-size:16px}
+.leg span{display:inline-flex;align-items:center;gap:8px}
+.leg .dot{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.leg .fill{width:18px;height:18px;border-radius:50%;background:rgba(232,145,58,.22)}
+.leg svg{width:18px;height:18px;color:#9cc9e8}
+.nota{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px;color:var(--ink);min-height:auto}
+.nota small{display:block;color:var(--mute);font-size:14px}
+.nota b{display:block;font:400 21px var(--serif);margin:2px 0 4px}
+.nota span{display:block;color:var(--ink);font-size:16px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vazio{color:var(--mute);font-size:18px;line-height:1.6}
+dialog#ed{border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:22px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog#ed::backdrop{background:rgba(10,6,4,.6)}
+.eddate{margin:0;color:var(--mute);font-size:15px}
+#edT{margin:2px 0 12px;font:600 26px/1.2 var(--serif)}
+#edX{width:100%;font:17px/1.5 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical}
+.edb{display:flex;gap:8px;align-items:center;margin-top:14px}
+.edb span{flex:1}
+.prim.sm{width:auto;min-height:48px;font-size:16px}
+.ghost{background:none;border-color:transparent;color:var(--mute);padding:0 6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+nav.tabs{background:#2a201b}
+nav.tabs button[aria-current=page]{color:var(--acc)}
+@media (max-width:700px){#v-plano,#v-notas{margin-top:90px}.dia .cc button{width:52px;min-height:52px;font-size:17px}}
+</style>
 <script>
 // Se o celular abrir a versão "para computador" (tela larga), aumenta tudo para caber na largura do aparelho.
 (function(){try{const fit=()=>{const r=document.documentElement,w=r.clientWidth,s=Math.min(screen.width,screen.height);
@@ -187,7 +255,7 @@ nav.tabs button[aria-current=page]{color:var(--wine);font-weight:600}
 </head>
 <body>
 <header><div class="w">
-<h1>Bíblia em um ano</h1>
+<div class="hrow"><h1>Bíblia em um ano</h1><div class="hbtns"><span class="streak" id="streak" title="Ofensiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.8-3-6.4-4.4-9.4-.9 2.3-2.1 3.5-3.6 4.2.3-2.6-.4-5.2-2.3-8.2C7.9 5.9 5 9.3 5 15.4 5 19.1 7.6 22 12 22z"/></svg><b id="streakN">0</b></span><button class="round hb" id="openRem" aria-label="Lembrete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button></div></div>
 <div class="bar"><i id="bar"></i></div>
 <p class="prog" id="prog"></p>
 </div></header>
@@ -207,14 +275,35 @@ nav.tabs button[aria-current=page]{color:var(--wine);font-weight:600}
 </div>
 <div class="mini" id="mini"></div>
 </section>
-<section class="view w wide" id="v-ano" hidden>
-<div class="panel">
-<h2>O ano inteiro</h2>
-<div class="jump"><label for="pick">Ir para a data</label><input type="date" id="pick" min="2027-01-01" max="2027-12-31"></div>
-<div class="months" id="months"></div>
-<div class="key"><span>Verde: dia lido</span><span>Traço amarelo: começou o dia</span><span>Borda amarela: dia que passou sem leitura</span></div>
-</div>
+<section class="view w wide" id="v-plano" hidden>
+<h2 class="big">O ano inteiro</h2>
+<p class="lead">365 dias, cerca de 3 capítulos por dia, na ordem da Bíblia. Toque nos números para marcar os capítulos lidos; toque no dia para anotar.</p>
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="busca" placeholder="Buscar um livro, ex.: Salmos" aria-label="Buscar um livro" autocomplete="off"></label>
+<div id="plano"></div>
+<p class="lead" id="semRes" hidden>Nenhum dia com esse livro.</p>
 </section>
+<section class="view w wide" id="v-notas" hidden>
+<h2 class="big">Suas anotações</h2>
+<p class="lead">Toque em um dia do calendário para escrever ou reler o que você anotou sobre aquela leitura.</p>
+<div class="stk" id="stk"></div>
+<div class="cal">
+<div class="calh"><button class="round" id="calPrev" aria-label="Mês anterior">‹</button><h3 id="calT"></h3><button class="round" id="calNext" aria-label="Próximo mês">›</button></div>
+<div class="wk"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span></div>
+<div class="days" id="calD"></div>
+<div class="leg"><span><i class="dot"></i>com anotação</span><span><i class="fill"></i>leitura concluída</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4 7l16 10M20 7 4 17M9 3l3 2 3-2M9 21l3-2 3 2"/></svg>congelado</span></div>
+</div>
+<h2 class="big sm">O que você já escreveu</h2>
+<div id="notasLista"></div>
+</section>
+<dialog id="ed" aria-labelledby="edT">
+<form method="dialog" id="edF">
+<p class="eddate" id="edD"></p>
+<h3 id="edT"></h3>
+<label class="sr" for="edX">Sua anotação</label>
+<textarea id="edX" rows="7" placeholder="Uma dúvida, um pensamento, uma oração…"></textarea>
+<div class="edb"><button type="button" id="edDel" class="ghost">Apagar</button><span></span><button type="button" id="edNo">Fechar</button><button type="submit" class="prim sm" id="edOk">Salvar</button></div>
+</form>
+</dialog>
 <section class="view w" id="v-lembrete" hidden>
 <div class="panel">
 <h2>Lembrete diário</h2>
@@ -232,9 +321,9 @@ nav.tabs button[aria-current=page]{color:var(--wine);font-weight:600}
 </section>
 </main>
 <nav class="tabs" aria-label="Seções">
-<button data-v="hoje" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg>Hoje</button>
-<button data-v="ano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Ano</button>
-<button data-v="lembrete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Lembrete</button>
+<button data-v="hoje" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoje</button>
+<button data-v="plano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg>Plano</button>
+<button data-v="notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>Notas</button>
 </nav>
 <div class="inst" id="inst" hidden role="dialog" aria-labelledby="instT">
 <div class="box">
@@ -284,29 +373,75 @@ function renderHoje(){
  const mini=[[String(done),"dias lidos"],[String(365-done),"dias restantes"]].concat([[now>0?String(late):"0","dias atrasados"]]);
  $("mini").innerHTML="";mini.forEach(([v,k])=>{const d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");b.textContent=v;s.textContent=k;d.append(b,s);$("mini").append(d)});
 }
-function renderAno(){
- const now=dayOf(new Date()),dt=dateOf(cur);
- $("pick").value="2027-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
- let h="";for(let mo=0;mo<12;mo++){const f=new Date(2027,mo,1).getDay(),n=new Date(2027,mo+1,0).getDate();
-  h+='<div class="mo"><h3>'+MES[mo][0].toUpperCase()+MES[mo].slice(1)+'</h3><div class="grid">'+'<span></span>'.repeat(f);
-  for(let i=1;i<=n;i++){const d=dayOf(new Date(2027,mo,i)),x=state(d);h+='<button data-d="'+d+'" title="'+ref(d)+'" aria-label="'+i+" de "+MES[mo]+": "+ref(d)+'" class="'+(x===2?"on":x?"part":"")+(d===cur?" cur":"")+(d<now&&x!==2?" late":"")+'">'+i+'</button>'}
-  h+='</div></div>'}
- $("months").innerHTML=h;
+// ---------- Plano ----------
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NKEY="biblia-notas";let notas=ls.get(NKEY,{});
+const saveN=()=>ls.set(NKEY,notas);
+const books=d=>{const s=new Set();chs(d).forEach(i=>s.add(BK[CH[i][0]][0]));return [...s]};
+let planoBuilt=false;
+function renderPlano(){
+ const q=norm($("busca").value.trim()),now=dayOf(new Date());let h="",mo=-1,n=0;
+ for(let d=0;d<365;d++){
+  if(q&&!books(d).some(b=>norm(b).includes(q)))continue;n++;
+  const dt=dateOf(d);if(dt.getMonth()!==mo){mo=dt.getMonth();h+='<h3 class="mh">'+MES[mo][0].toUpperCase()+MES[mo].slice(1)+' <small>de 2027</small></h3>'}
+  const nt=notas[d]&&notas[d].text?'<span class="dn">'+esc(notas[d].text.split("\n")[0])+'</span>':"";
+  h+='<div class="dia'+(d===now?" hoje":"")+'" id="dia-'+d+'"><button class="open" data-n="'+d+'" aria-label="Anotar '+dt.getDate()+" de "+MES[mo]+": "+esc(ref(d))+'"><span class="dd">'+dt.getDate()+" de "+MES[mo]+(d===now?" · hoje":"")+'</span><span class="dr">'+esc(ref(d))+'</span>'+nt+'</button><div class="cc">'+
+   chs(d).map(i=>{const on=read.has(i);return '<button data-c="'+i+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'" aria-label="'+BK[CH[i][0]][0]+" "+CH[i][1]+'">'+CH[i][1]+'</button>'}).join("")+'</div></div>';
+ }
+ $("plano").innerHTML=h;$("semRes").hidden=n>0;planoBuilt=true;
 }
-function render(){renderHoje();if(view==="ano")renderAno()}
-function go(v,push){view=["hoje","ano","lembrete"].includes(v)?v:"hoje";
+$("busca").addEventListener("input",renderPlano);
+$("plano").addEventListener("click",e=>{const c=e.target.closest("[data-c]");if(c){const i=+c.dataset.c;read.has(i)?read.delete(i):read.add(i);save();c.classList.toggle("on",read.has(i));c.setAttribute("aria-pressed",read.has(i));renderHoje();onRead();return}
+ const o=e.target.closest("[data-n]");if(o)openEd(+o.dataset.n)});
+
+// ---------- Ofensiva (dias seguidos) e congelamentos ----------
+// Cada 7 dias seguidos ganham 1 congelamento (no máximo 2). Um dia que passou sem leitura gasta um congelamento e a ofensiva continua.
+function streakInfo(){const now=dayOf(new Date()),frozen=new Set();let s=0,f=0;
+ for(let d=0;d<Math.min(now,365);d++){if(state(d)===2){s++;if(s%7===0)f=Math.min(2,f+1)}else if(f>0){f--;frozen.add(d)}else s=0}
+ if(now>=0&&now<365&&state(now)===2)s++;return{s,f,frozen}}
+
+// ---------- Notas ----------
+let calM=Math.min(11,Math.max(0,new Date().getFullYear()===2027?new Date().getMonth():0)),edDay=null;
+function renderNotas(){
+ const st=streakInfo(),now=dayOf(new Date());
+ $("stk").innerHTML='<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.8-3-6.4-4.4-9.4-.9 2.3-2.1 3.5-3.6 4.2.3-2.6-.4-5.2-2.3-8.2C7.9 5.9 5 9.3 5 15.4 5 19.1 7.6 22 12 22z"/></svg><p style="margin:0"><b>'+st.s+'</b><span>'+(st.s===1?"dia seguido":"dias seguidos")+'</span></p></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:#9cc9e8"><path d="M12 2v20M4 7l16 10M20 7 4 17M9 3l3 2 3-2M9 21l3-2 3 2"/></svg><p style="margin:0"><b>'+st.f+'</b><span>'+(st.f===1?"congelamento":"congelamentos")+'</span></p></div>';
+ $("calT").innerHTML=MES[calM][0].toUpperCase()+MES[calM].slice(1)+' <small>de 2027</small>';
+ $("calPrev").disabled=calM===0;$("calNext").disabled=calM===11;
+ const first=(new Date(2027,calM,1).getDay()+6)%7,n=new Date(2027,calM+1,0).getDate();let h='<span></span>'.repeat(first);
+ for(let i=1;i<=n;i++){const d=dayOf(new Date(2027,calM,i)),cls=[state(d)===2?"done":"",notas[d]&&notas[d].text?"note":"",d===now?"today":"",st.frozen.has(d)?"frz":""].join(" ");
+  h+='<button data-n="'+d+'" class="'+cls+'" aria-label="'+i+" de "+MES[calM]+(notas[d]&&notas[d].text?", com anotação":"")+(state(d)===2?", leitura concluída":"")+(st.frozen.has(d)?", congelado":"")+'">'+i+'</button>'}
+ $("calD").innerHTML=h;
+ const ks=Object.keys(notas).filter(k=>notas[k]&&notas[k].text).map(Number).sort((a,b)=>b-a);
+ $("notasLista").innerHTML=ks.length?ks.map(d=>{const dt=dateOf(d);return '<button class="nota" data-n="'+d+'"><small>'+dt.getDate()+" de "+MES[dt.getMonth()]+'</small><b>'+esc(ref(d))+'</b><span>'+esc(notas[d].text)+'</span></button>'}).join(""):'<p class="vazio">Nenhuma anotação ainda. Quando um trecho chamar sua atenção (uma dúvida, um pensamento, uma oração), toque no dia e escreva aqui.</p>';
+}
+function openEd(d){edDay=d;const dt=dateOf(d);$("edD").textContent=SEM[dt.getDay()]+", "+dt.getDate()+" de "+MES[dt.getMonth()];$("edT").textContent=ref(d);
+ $("edX").value=(notas[d]&&notas[d].text)||"";$("edDel").hidden=!(notas[d]&&notas[d].text);
+ const ed=$("ed");try{ed.showModal()}catch(e){ed.setAttribute("open","")}setTimeout(()=>$("edX").focus(),50)}
+function closeEd(){const ed=$("ed");try{ed.close()}catch(e){ed.removeAttribute("open")}}
+$("edF").addEventListener("submit",e=>{e.preventDefault();const t=$("edX").value.trim();if(t)notas[edDay]={text:t,at:Date.now()};else delete notas[edDay];saveN();closeEd();refresh()});
+$("edNo").addEventListener("click",closeEd);
+$("edDel").addEventListener("click",()=>{delete notas[edDay];saveN();closeEd();refresh()});
+$("calD").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b)openEd(+b.dataset.n)});
+$("notasLista").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b)openEd(+b.dataset.n)});
+$("calPrev").addEventListener("click",()=>{if(calM>0){calM--;renderNotas()}});
+$("calNext").addEventListener("click",()=>{if(calM<11){calM++;renderNotas()}});
+$("openRem").addEventListener("click",()=>go("lembrete"));
+function refresh(){if(view==="plano")renderPlano();if(view==="notas")renderNotas();$("streakN").textContent=streakInfo().s}
+function render(){renderHoje();refresh()}
+function go(v,push){view=["hoje","plano","notas","lembrete"].includes(v)?v:"hoje";
  document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+view);
  document.querySelectorAll("nav.tabs button").forEach(b=>{if(b.dataset.v===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(push!==false){const h=view==="hoje"?"":"#"+view;if(location.hash!==h)history.replaceState(null,"",h||location.pathname)}
- if(view==="ano")renderAno();if(view==="lembrete")renderRem();scrollTo(0,0)}
+ if(view==="lembrete")renderRem();refresh();
+ if(view==="plano"&&!$("busca").value){const t=document.getElementById("dia-"+todayIdx());if(t&&dayOf(new Date())>=0){t.scrollIntoView({block:"center"});return}}
+ scrollTo(0,0)}
 
 $("chs").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const i=+b.dataset.c;read.has(i)?read.delete(i):read.add(i);save();render();onRead()});
 $("mark").addEventListener("click",()=>{const all=state(cur)===2;chs(cur).forEach(i=>all?read.delete(i):read.add(i));save();render();onRead()});
-$("months").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;cur=+b.dataset.d;render();go("hoje")});
 $("prev").addEventListener("click",()=>{if(cur>0){cur--;render()}});
 $("next").addEventListener("click",()=>{if(cur<364){cur++;render()}});
 $("hoje").addEventListener("click",()=>{cur=todayIdx();render()});
-$("pick").addEventListener("change",e=>{const[y,m,d]=e.target.value.split("-").map(Number);if(y===2027){cur=dayOf(new Date(y,m-1,d));render();go("hoje")}});
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)go(b.dataset.v)});
 addEventListener("hashchange",()=>go(location.hash.slice(1),false));
 addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||view!=="hoje")return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
