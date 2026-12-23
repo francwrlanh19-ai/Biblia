@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bíblia em um ano</title>
 <meta name="claude:search" content="Plano de leitura da Bíblia inteira em um ano, de Gênesis a Apocalipse, com a leitura de cada dia de 2027. Marque capítulos e dias como lidos, veja o progresso num quadro com os 365 dias e pule para qualquer data. Parecido com um rastreador de hábitos ou um plano anual de leitura bíblica.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b1a24">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bíblia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +59,17 @@ input[type=date]{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;borde
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:14px}
 footer{color:var(--mute);font-size:13px;margin-top:30px}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+.inst{position:fixed;inset:auto 0 0 0;z-index:10;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+.inst[hidden]{display:none}
+.inst .box{pointer-events:auto;width:100%;max-width:440px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 40px rgba(20,5,8,.35);display:grid;grid-template-columns:56px 1fr;gap:4px 14px}
+.inst img{width:56px;height:56px;border-radius:13px;grid-row:span 2}
+.inst h3{margin:0;font:700 22px "Cormorant Garamond",Georgia,serif}
+.inst p{margin:0;font-size:15px;color:var(--mute)}
+.inst ol{grid-column:1/-1;margin:10px 0 0;padding-left:22px;font-size:15px}
+.inst ol li{margin:4px 0}
+.inst .row{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;color:inherit;text-decoration:underline;padding:0 4px;min-height:44px;font-size:13px}
+@media(prefers-reduced-motion:no-preference){.inst .box{animation:up .3s ease-out}@keyframes up{from{transform:translateY(30px);opacity:0}}}
 </style>
 </head>
 <body>
@@ -79,8 +98,17 @@ footer{color:var(--mute);font-size:13px;margin-top:30px}
 <div class="months" id="months"></div>
 <div class="key"><span>Verde: dia lido</span><span>Traço amarelo: começou o dia</span><span>Borda amarela: dia que passou sem leitura</span></div>
 </section>
-<footer>Seu progresso fica salvo neste aparelho. O app mostra só as referências; leia na sua Bíblia.</footer>
+<footer>Seu progresso fica salvo neste aparelho. O app mostra só as referências; leia na sua Bíblia. <button class="linkbtn" id="howInstall">Instalar o app</button></footer>
 </div></main>
+<div class="inst" id="inst" hidden role="dialog" aria-labelledby="instT">
+<div class="box">
+<img src="icons/icon-192.png" alt="">
+<h3 id="instT">Instale o app</h3>
+<p id="instP">Tenha o plano de leitura na tela inicial do celular e abra mesmo sem internet.</p>
+<ol id="instSteps" hidden></ol>
+<div class="row"><button id="instNo">Agora não</button><button class="prim" id="instYes">Instalar</button></div>
+</div>
+</div>
 <script>
 {
 const BK=[["Gênesis",50],["Êxodo",40],["Levítico",27],["Números",36],["Deuteronômio",34],["Josué",24],["Juízes",21],["Rute",4],["1 Samuel",31],["2 Samuel",24],["1 Reis",22],["2 Reis",25],["1 Crônicas",29],["2 Crônicas",36],["Esdras",10],["Neemias",13],["Ester",10],["Jó",42],["Salmos",150],["Provérbios",31],["Eclesiastes",12],["Cantares",8],["Isaías",66],["Jeremias",52],["Lamentações",5],["Ezequiel",48],["Daniel",12],["Oseias",14],["Joel",3],["Amós",9],["Obadias",1],["Jonas",4],["Miqueias",7],["Naum",3],["Habacuque",3],["Sofonias",3],["Ageu",2],["Zacarias",14],["Malaquias",4],["Mateus",28],["Marcos",16],["Lucas",24],["João",21],["Atos",28],["Romanos",16],["1 Coríntios",16],["2 Coríntios",13],["Gálatas",6],["Efésios",6],["Filipenses",4],["Colossenses",4],["1 Tessalonicenses",5],["2 Tessalonicenses",3],["1 Timóteo",6],["2 Timóteo",4],["Tito",3],["Filemom",1],["Hebreus",13],["Tiago",5],["1 Pedro",5],["2 Pedro",3],["1 João",5],["2 João",1],["3 João",1],["Judas",1],["Apocalipse",22]];
@@ -135,6 +163,36 @@ addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="
 window.claude?.hot?.snapshot?.(()=>({cur}));
 const start=d=>{if(d&&Number.isInteger(d.cur))cur=d.cur;render()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+{
+// Convite para instalar o app (Android: botão instala; iPhone: mostra os passos).
+const box=document.getElementById("inst"),yes=document.getElementById("instYes"),no=document.getElementById("instNo"),steps=document.getElementById("instSteps"),txt=document.getElementById("instP");
+const K="biblia-instalar";
+const get=()=>{try{return localStorage.getItem(K)}catch(e){return null}},set=v=>{try{localStorage.setItem(K,v)}catch(e){}};
+const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const ua=navigator.userAgent;
+const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const android=/Android/.test(ua);
+let deferred=null;
+const showSteps=list=>{steps.innerHTML="";list.forEach(s=>{const li=document.createElement("li");li.innerHTML=s;steps.append(li)});steps.hidden=false;yes.textContent="Entendi";yes.dataset.mode="ok";txt.textContent="Leva poucos segundos:";};
+const open=()=>{if(installed())return;
+ if(deferred){steps.hidden=true;yes.textContent="Instalar";yes.dataset.mode="install";txt.textContent="Tenha o plano de leitura na tela inicial do celular e abra mesmo sem internet."}
+ else if(ios)showSteps(["Toque em <b>Compartilhar</b> (o quadrado com a seta para cima), na barra do Safari.","Role e toque em <b>Adicionar à Tela de Início</b>.","Toque em <b>Adicionar</b>."]);
+ else showSteps(["Abra o menu do navegador (os três pontinhos).","Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.","Confirme em <b>Instalar</b>."]);
+ box.hidden=false;yes.focus()};
+const close=v=>{box.hidden=true;if(v)set(v)};
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!get()&&!installed())open()});
+addEventListener("appinstalled",()=>{deferred=null;close("instalado")});
+yes.addEventListener("click",async()=>{if(yes.dataset.mode==="install"&&deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>({}));deferred=null;close(r.outcome==="accepted"?"instalado":"dispensado")}else close("dispensado")});
+no.addEventListener("click",()=>close("dispensado"));
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!box.hidden)close("dispensado")});
+document.getElementById("howInstall").addEventListener("click",open);
+if(installed())document.getElementById("howInstall").hidden=true;
+// No iPhone não existe aviso automático do navegador; no Android, espera um pouco pelo aviso e, se não vier, mostra os passos.
+if(!get()&&!installed()&&(ios||android))setTimeout(()=>{if(box.hidden&&!get())open()},ios?1500:4000);
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
 </script>
 </body>
