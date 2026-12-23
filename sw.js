@@ -1,6 +1,6 @@
 // Service worker: guarda o app no aparelho para abrir mesmo sem internet.
 // Ao mudar qualquer arquivo do app, aumente a versão abaixo.
-const CACHE = "biblia-v4";
+const CACHE = "biblia-v5";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

@@ -97,7 +97,93 @@ nav.tabs button[aria-current=page]{color:var(--wine);font-weight:600}
 .inst .acts .prim{width:auto;min-height:44px}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}.inst .box,.view{animation:up .25s ease-out}@keyframes up{from{transform:translateY(16px);opacity:0}}}
 @media(prefers-reduced-motion:reduce){.sw span,.sw span::after{transition:none}}
-</style>
+
+/* Celular: ocupa a tela toda, letras e botões maiores, cartão usando a altura da tela */
+@media (max-width:700px){
+ body{font-size:17px}
+ header{padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 92px}
+ h1{font-size:30px}
+ .prog{font-size:15px}
+ .bar{height:8px}
+ main{padding:0 max(12px,env(safe-area-inset-left)) 24px}
+ .w,.wide{max-width:none}
+ .card{display:flex;flex-direction:column;justify-content:space-between;min-height:calc(100svh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:22px 18px 20px;border-radius:26px}
+ .round{width:52px;min-height:52px;font-size:28px}
+ .date small{font-size:15px}
+ .date b{font-size:27px}
+ .ref{font-size:clamp(42px,12vw,58px);margin:18px 0 6px}
+ .note{font-size:16px}
+ .chs{gap:10px;margin:24px 0}
+ .chs button{min-width:60px;min-height:60px;border-radius:30px;font-size:19px;font-weight:600}
+ .prim{min-height:62px;font-size:19px;border-radius:16px}
+ .link{font-size:16px}
+ .mini{gap:10px;margin-top:12px}
+ .mini div{padding:12px 6px;border-radius:16px}
+ .mini b{font-size:26px}
+ .mini span{font-size:14px}
+ .panel{padding:20px 16px;border-radius:26px}
+ .panel h2{font-size:32px}
+ .row{font-size:17px}
+ input[type=date],input[type=time],select{font-size:17px;min-height:50px}
+ .btns a,.btns button{min-height:50px;font-size:16px}
+ .months{grid-template-columns:minmax(0,1fr)}
+ .mo h3{font-size:16px}
+ .grid{gap:6px}
+ .grid button{min-height:44px;font-size:16px}
+ .key{font-size:14px}
+ nav.tabs{padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
+ nav.tabs button{font-size:14px;min-height:58px;max-width:none}
+ nav.tabs button svg{width:26px;height:26px}
+ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .inst{bottom:calc(76px + env(safe-area-inset-bottom))}
+ .inst h3{font-size:24px}.inst p,.inst ol{font-size:16px}
+}
+
+/* mesma coisa quando o celular abre a versão para computador */
+:root.zoomed body{font-size:17px}
+:root.zoomed header{padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 92px}
+:root.zoomed h1{font-size:30px}
+:root.zoomed .prog{font-size:15px}
+:root.zoomed .bar{height:8px}
+:root.zoomed main{padding:0 max(12px,env(safe-area-inset-left)) 24px}
+:root.zoomed .w,:root.zoomed .wide{max-width:none}
+:root.zoomed .card{display:flex;flex-direction:column;justify-content:space-between;min-height:calc(var(--zh,100svh) - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:22px 18px 20px;border-radius:26px}
+:root.zoomed .round{width:52px;min-height:52px;font-size:28px}
+:root.zoomed .date small{font-size:15px}
+:root.zoomed .date b{font-size:27px}
+:root.zoomed .ref{font-size:clamp(42px,12vw,58px);margin:18px 0 6px}
+:root.zoomed .note{font-size:16px}
+:root.zoomed .chs{gap:10px;margin:24px 0}
+:root.zoomed .chs button{min-width:60px;min-height:60px;border-radius:30px;font-size:19px;font-weight:600}
+:root.zoomed .prim{min-height:62px;font-size:19px;border-radius:16px}
+:root.zoomed .link{font-size:16px}
+:root.zoomed .mini{gap:10px;margin-top:12px}
+:root.zoomed .mini div{padding:12px 6px;border-radius:16px}
+:root.zoomed .mini b{font-size:26px}
+:root.zoomed .mini span{font-size:14px}
+:root.zoomed .panel{padding:20px 16px;border-radius:26px}
+:root.zoomed .panel h2{font-size:32px}
+:root.zoomed .row{font-size:17px}
+:root.zoomed input[type=date],:root.zoomed input[type=time],:root.zoomed select{font-size:17px;min-height:50px}
+:root.zoomed .btns a,:root.zoomed .btns button{min-height:50px;font-size:16px}
+:root.zoomed .months{grid-template-columns:minmax(0,1fr)}
+:root.zoomed .mo h3{font-size:16px}
+:root.zoomed .grid{gap:6px}
+:root.zoomed .grid button{min-height:44px;font-size:16px}
+:root.zoomed .key{font-size:14px}
+:root.zoomed nav.tabs{padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
+:root.zoomed nav.tabs button{font-size:14px;min-height:58px;max-width:none}
+:root.zoomed nav.tabs button svg{width:26px;height:26px}
+:root.zoomed body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+:root.zoomed .inst{bottom:calc(76px + env(safe-area-inset-bottom))}
+:root.zoomed .inst h3{font-size:24px}
+:root.zoomed .inst p,:root.zoomed .inst ol{font-size:16px}</style>
+<script>
+// Se o celular abrir a versão "para computador" (tela larga), aumenta tudo para caber na largura do aparelho.
+(function(){try{const fit=()=>{const r=document.documentElement,w=r.clientWidth,s=Math.min(screen.width,screen.height);
+ if(matchMedia("(pointer:coarse)").matches&&s<700&&w>s*1.3){const z=w/s;r.style.zoom=z.toFixed(3);r.style.setProperty("--zh",(innerHeight/z)+"px");r.classList.add("zoomed")}else{r.style.zoom="";r.classList.remove("zoomed")}};
+ fit();addEventListener("resize",fit);addEventListener("orientationchange",fit)}catch(e){}})();
+</script>
 </head>
 <body>
 <header><div class="w">
