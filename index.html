@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bíblia em um ano</title>
-<meta name="claude:search" content="Plano de leitura da Bíblia inteira em um ano, de Gênesis a Apocalipse, com a leitura de cada dia de 2027. Marque capítulos e dias como lidos, veja o progresso num quadro com os 365 dias e pule para qualquer data. Parecido com um rastreador de hábitos ou um plano anual de leitura bíblica.">
+<meta name="claude:search" content="Plano de leitura da Bíblia inteira em um ano, de Gênesis a Apocalipse, com a leitura de cada dia de 2027 num cartão. Marque capítulos como lidos, veja o ano inteiro num calendário e ative um lembrete diário. Parecido com um rastreador de hábitos ou um app de plano anual de leitura bíblica.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#5b1a24">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -19,47 +19,72 @@
 :root{color-scheme:light dark;--bg:light-dark(#f7f4f2,#14090c);--card:light-dark(#fff,#22131a);--ink:light-dark(#1f1215,#f3ece9);--mute:light-dark(#6b5a5e,#b9a7ab);--line:light-dark(#e6dcdc,#3a2730);--wine:#5b1a24;--acc:#e8b64a;--done:light-dark(#2f7a5b,#3f9e74);--curo:light-dark(#5b1a24,#e8b64a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--wine);color:#fbf3ee;padding:28px 16px 88px}
-.w{max-width:960px;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{background:var(--wine);color:#fbf3ee;padding:calc(18px + env(safe-area-inset-top)) 16px 96px}
+.w{max-width:620px;margin:0 auto}
+.wide{max-width:960px}
 h1,h2{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;margin:0}
-h1{font-size:clamp(34px,6vw,50px)}
-header p{margin:8px 0 0;color:#e9d6d2}
-.bar{height:10px;background:rgba(255,255,255,.18);border-radius:6px;margin-top:18px;overflow:hidden}
+h1{font-size:26px}
+.bar{height:6px;background:rgba(255,255,255,.18);border-radius:4px;margin-top:12px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);width:0}
-.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;font-size:15px;color:#f1e3df}
-.stats b{color:#fff;font-size:18px}
-main{margin-top:-64px;padding:0 16px 48px}
-.today{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 10px 30px rgba(40,10,15,.15)}
-.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.nav h2{font-size:30px;flex:1 1 12em}
-.nav small{display:block;font:500 14px Inter,sans-serif;color:var(--mute)}
-button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button:disabled{opacity:.4;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.prim{background:var(--wine);color:#fff;border-color:var(--wine)}
-.prim.on{background:var(--done);border-color:var(--done)}
-.ref{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(26px,5vw,38px);font-weight:700;margin:18px 0 6px;line-height:1.15}
-.chs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
-.chs button{min-width:44px;padding:0 12px}
+.prog{margin:6px 0 0;font-size:14px;color:#f1e3df}
+main{margin-top:-80px;padding:0 16px 32px}
+.view[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 22px 22px;box-shadow:0 14px 40px rgba(40,10,15,.18)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.date{text-align:center;flex:1}
+.date small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.date b{font:700 22px "Cormorant Garamond",Georgia,serif}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.round{width:44px;padding:0;border-radius:50%;font-size:22px;line-height:1}
+.ref{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(34px,9vw,46px);font-weight:700;text-align:center;margin:26px 0 4px;line-height:1.1}
+.note{color:var(--mute);font-size:14px;margin:0;text-align:center}
+.chs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:22px 0}
+.chs button{min-width:48px;padding:0 12px;border-radius:24px}
 .chs button.on{background:var(--done);border-color:var(--done);color:#fff}
-.note{color:var(--mute);font-size:14px;margin:0 0 14px}
-section{margin-top:34px}
-section h2{font-size:28px;margin-bottom:12px}
+.prim{background:var(--wine);color:#fff;border-color:var(--wine);width:100%;min-height:52px;font-size:16px;font-weight:600}
+.prim.on{background:var(--done);border-color:var(--done)}
+.link{display:block;margin:12px auto 0;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.mini div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.mini b{display:block;font-size:20px}
+.mini span{font-size:12px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.panel h2{font-size:28px;margin-bottom:12px}
 .months{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
 .mo h3{margin:0 0 6px;font:600 14px Inter,sans-serif;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.grid button{min-height:34px;padding:0;font-size:13px;border-radius:7px}
+.grid button{min-height:34px;padding:0;font-size:13px;border-radius:8px}
 .grid button.late{border-color:var(--acc)}
 .grid button.part{box-shadow:inset 0 -4px 0 var(--acc)}
 .grid button.on{background:var(--done);border-color:var(--done);color:#fff}
 .grid button.cur{outline:2px solid var(--curo);outline-offset:1px}
 .jump{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-input[type=date]{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=date],input[type=time],select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:14px}
-footer{color:var(--mute);font-size:13px;margin-top:30px}
-@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
-.inst{position:fixed;inset:auto 0 0 0;z-index:10;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.sw{position:relative;width:52px;height:32px;flex:none}
+.sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;border-radius:16px;background:var(--line);transition:background .2s;pointer-events:none}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+span{background:var(--done)}
+.sw input:checked+span::after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.msg{font-size:14px;color:var(--mute);margin:8px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+.panel h3{font:600 16px Inter,sans-serif;margin:18px 0 0}
+footer{color:var(--mute);font-size:13px;margin-top:24px;text-align:center}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:4px;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;max-width:160px;border:0;background:none;color:var(--mute);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current=page]{color:var(--wine);font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav.tabs button[aria-current=page]{color:var(--acc)}}
+:root[data-theme=dark] nav.tabs button[aria-current=page]{color:var(--acc)}
+.inst{position:fixed;inset:auto 0 calc(70px + env(safe-area-inset-bottom)) 0;z-index:10;padding:16px;display:flex;justify-content:center;pointer-events:none}
 .inst[hidden]{display:none}
 .inst .box{pointer-events:auto;width:100%;max-width:440px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 40px rgba(20,5,8,.35);display:grid;grid-template-columns:56px 1fr;gap:4px 14px}
 .inst img{width:56px;height:56px;border-radius:13px;grid-row:span 2}
@@ -67,46 +92,70 @@ footer{color:var(--mute);font-size:13px;margin-top:30px}
 .inst p{margin:0;font-size:15px;color:var(--mute)}
 .inst ol{grid-column:1/-1;margin:10px 0 0;padding-left:22px;font-size:15px}
 .inst ol li{margin:4px 0}
-.inst .row{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
-.linkbtn{background:none;border:0;color:inherit;text-decoration:underline;padding:0 4px;min-height:44px;font-size:13px}
-@media(prefers-reduced-motion:no-preference){.inst .box{animation:up .3s ease-out}@keyframes up{from{transform:translateY(30px);opacity:0}}}
+.inst .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.inst .acts .prim{width:auto;min-height:44px}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}.inst .box,.view{animation:up .25s ease-out}@keyframes up{from{transform:translateY(16px);opacity:0}}}
+@media(prefers-reduced-motion:reduce){.sw span,.sw span::after{transition:none}}
 </style>
 </head>
 <body>
 <header><div class="w">
 <h1>Bíblia em um ano</h1>
-<p>Gênesis a Apocalipse em 2027: 1.189 capítulos, cerca de 3 por dia.</p>
 <div class="bar"><i id="bar"></i></div>
-<div class="stats" id="stats"></div>
+<p class="prog" id="prog"></p>
 </div></header>
-<main><div class="w">
-<div class="today">
-<div class="nav">
-<button id="prev" aria-label="Dia anterior">‹</button>
-<h2 id="dayTitle"></h2>
-<button id="next" aria-label="Próximo dia">›</button>
-<button id="hoje">Hoje</button>
+<main>
+<section class="view w" id="v-hoje">
+<div class="card">
+<div class="top">
+<button class="round" id="prev" aria-label="Dia anterior">‹</button>
+<div class="date" id="dayTitle"></div>
+<button class="round" id="next" aria-label="Próximo dia">›</button>
 </div>
 <div class="ref" id="ref"></div>
 <p class="note" id="info"></p>
 <div class="chs" id="chs"></div>
 <button class="prim" id="mark"></button>
+<button class="link" id="hoje" hidden>Voltar para hoje</button>
 </div>
-<section>
+<div class="mini" id="mini"></div>
+</section>
+<section class="view w wide" id="v-ano" hidden>
+<div class="panel">
 <h2>O ano inteiro</h2>
 <div class="jump"><label for="pick">Ir para a data</label><input type="date" id="pick" min="2027-01-01" max="2027-12-31"></div>
 <div class="months" id="months"></div>
 <div class="key"><span>Verde: dia lido</span><span>Traço amarelo: começou o dia</span><span>Borda amarela: dia que passou sem leitura</span></div>
+</div>
 </section>
-<footer>Seu progresso fica salvo neste aparelho. O app mostra só as referências; leia na sua Bíblia. <button class="linkbtn" id="howInstall">Instalar o app</button></footer>
-</div></main>
+<section class="view w" id="v-lembrete" hidden>
+<div class="panel">
+<h2>Lembrete diário</h2>
+<div class="row"><label for="remOn">Avisar com notificação</label><label class="sw"><input type="checkbox" id="remOn"><span></span></label></div>
+<div class="row"><label for="remTime">Primeiro aviso</label><input type="time" id="remTime" value="07:00"></div>
+<div class="row"><label for="remEvery">Se ainda não leu, avisar de novo</label><select id="remEvery"><option value="0">Não repetir</option><option value="1">A cada 1 hora</option><option value="2">A cada 2 horas</option><option value="3">A cada 3 horas</option><option value="4">A cada 4 horas</option></select></div>
+<div class="row" id="untilRow"><label for="remUntil">Último aviso até</label><input type="time" id="remUntil" value="21:00"></div>
+<p class="msg" id="remMsg"></p>
+<div class="btns"><button id="remTest">Testar notificação</button></div>
+<h3>Lembrete que nunca falha</h3>
+<p class="msg">O celular nem sempre deixa um site avisar com o app fechado. Para não perder nenhum dia, coloque as 365 leituras na sua agenda, cada uma com aviso no horário do primeiro aviso. A agenda avisa uma vez por dia, mesmo se você já tiver lido.</p>
+<div class="btns"><a id="ics" href="#" download="leitura-biblia-2027.ics">Adicionar à agenda do celular</a><a id="gcal" href="#" target="_blank" rel="noopener">Google Agenda</a></div>
+</div>
+<footer>Seu progresso fica salvo neste aparelho. O app mostra só as referências; leia na sua Bíblia.<br><button class="link" id="howInstall">Instalar o app</button></footer>
+</section>
+</main>
+<nav class="tabs" aria-label="Seções">
+<button data-v="hoje" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg>Hoje</button>
+<button data-v="ano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Ano</button>
+<button data-v="lembrete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Lembrete</button>
+</nav>
 <div class="inst" id="inst" hidden role="dialog" aria-labelledby="instT">
 <div class="box">
 <img src="icons/icon-192.png" alt="">
 <h3 id="instT">Instale o app</h3>
 <p id="instP">Tenha o plano de leitura na tela inicial do celular e abra mesmo sem internet.</p>
 <ol id="instSteps" hidden></ol>
-<div class="row"><button id="instNo">Agora não</button><button class="prim" id="instYes">Instalar</button></div>
+<div class="acts"><button id="instNo">Agora não</button><button class="prim" id="instYes">Instalar</button></div>
 </div>
 </div>
 <script>
@@ -117,10 +166,10 @@ const PLAN=[[0, 3], [4, 6], [7, 9], [10, 13], [14, 17], [18, 19], [20, 23], [24,
 const CH=[];BK.forEach(([n,c],b)=>{for(let i=1;i<=c;i++)CH.push([b,i])});
 const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const SEM=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
-const KEY="biblia-ano-2027";
-let read=new Set();
-try{read=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...read]))}catch(e){}};
+const KEY="biblia-ano-2027",RKEY="biblia-lembrete";
+const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let read=new Set(ls.get(KEY,[]));
+const save=()=>ls.set(KEY,[...read]);
 const $=i=>document.getElementById(i);
 const dateOf=d=>new Date(2027,0,1+d);
 const dayOf=dt=>Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(2027,0,1))/864e5);
@@ -130,38 +179,124 @@ const ref=d=>{const g=[];for(const i of chs(d)){const[b,c]=CH[i],l=g[g.length-1]
  return g.map(x=>BK[x.b][1]===1?BK[x.b][0]:BK[x.b][0]+" "+(x.s===x.e?x.s:x.s+"–"+x.e)).join(" · ")};
 const short=n=>{const m=n.match(/^(\d )?(.*)$/);return (m[1]||"")+m[2].slice(0,3)};
 const state=d=>{const c=chs(d),n=c.filter(i=>read.has(i)).length;return n===c.length?2:n?1:0};
-let cur=todayIdx();
-function render(){
+let cur=todayIdx(),view="hoje";
+
+function renderHoje(){
  const dt=dateOf(cur),c=chs(cur),st=state(cur),now=dayOf(new Date());
  const multi=CH[c[0]][0]!==CH[c[c.length-1]][0];
- const t=$("dayTitle");t.textContent="";const s=document.createElement("small");s.textContent="Dia "+(cur+1)+" de 365";
- t.append(s,SEM[dt.getDay()]+", "+dt.getDate()+" de "+MES[dt.getMonth()]);
+ const t=$("dayTitle");t.textContent="";const s=document.createElement("small"),b=document.createElement("b");
+ s.textContent=(cur===todayIdx()&&now>=0&&now<365?"Hoje · ":"")+"Dia "+(cur+1)+" de 365";b.textContent=SEM[dt.getDay()]+", "+dt.getDate()+" de "+MES[dt.getMonth()];t.append(s,b);
  $("ref").textContent=ref(cur);
- $("info").textContent=(now<0&&cur===0?"O plano começa em 1º de janeiro de 2027. ":"")+c.length+(c.length>1?" capítulos":" capítulo")+". Toque em cada um quando terminar.";
+ $("info").textContent=(now<0&&cur===0?"O plano começa em 1º de janeiro de 2027. ":"")+c.length+(c.length>1?" capítulos. Toque em cada um quando terminar.":" capítulo. Toque nele quando terminar.");
  $("chs").innerHTML=c.map(i=>{const[b,n]=CH[i],on=read.has(i);return '<button data-c="'+i+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'" aria-label="'+BK[b][0]+" "+n+'">'+(multi?short(BK[b][0])+" ":"")+n+'</button>'}).join("");
  const m=$("mark");m.textContent=st===2?"Leitura do dia feita ✓":"Marcar o dia como lido";m.classList.toggle("on",st===2);
- $("prev").disabled=cur===0;$("next").disabled=cur===364;
- $("pick").value="2027-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
- const pct=Math.round(read.size/1189*1000)/10;$("bar").style.width=pct+"%";
+ $("prev").disabled=cur===0;$("next").disabled=cur===364;$("hoje").hidden=cur===todayIdx();
  let done=0,late=0;for(let d=0;d<365;d++){const x=state(d);if(x===2)done++;else if(d<now)late++}
- const st2=$("stats");st2.textContent="";
- [["Capítulos lidos",read.size.toLocaleString("pt-BR")+" de 1.189"],["Dias completos",done+" de 365"],["Progresso",String(pct).replace(".",",")+"%"]].concat(now>0?[["Dias atrasados",String(late)]]:[]).forEach(([k,v])=>{const e=document.createElement("span"),b=document.createElement("b");b.textContent=v;e.append(k+": ",b);st2.append(e)});
+ const pct=Math.round(read.size/1189*1000)/10;$("bar").style.width=pct+"%";
+ $("prog").textContent=String(pct).replace(".",",")+"% da Bíblia · "+read.size.toLocaleString("pt-BR")+" de 1.189 capítulos";
+ const mini=[[String(done),"dias lidos"],[String(365-done),"dias restantes"]].concat([[now>0?String(late):"0","dias atrasados"]]);
+ $("mini").innerHTML="";mini.forEach(([v,k])=>{const d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");b.textContent=v;s.textContent=k;d.append(b,s);$("mini").append(d)});
+}
+function renderAno(){
+ const now=dayOf(new Date()),dt=dateOf(cur);
+ $("pick").value="2027-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
  let h="";for(let mo=0;mo<12;mo++){const f=new Date(2027,mo,1).getDay(),n=new Date(2027,mo+1,0).getDate();
   h+='<div class="mo"><h3>'+MES[mo][0].toUpperCase()+MES[mo].slice(1)+'</h3><div class="grid">'+'<span></span>'.repeat(f);
   for(let i=1;i<=n;i++){const d=dayOf(new Date(2027,mo,i)),x=state(d);h+='<button data-d="'+d+'" title="'+ref(d)+'" aria-label="'+i+" de "+MES[mo]+": "+ref(d)+'" class="'+(x===2?"on":x?"part":"")+(d===cur?" cur":"")+(d<now&&x!==2?" late":"")+'">'+i+'</button>'}
   h+='</div></div>'}
  $("months").innerHTML=h;
 }
-$("chs").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const i=+b.dataset.c;read.has(i)?read.delete(i):read.add(i);save();render()});
-$("mark").addEventListener("click",()=>{const all=state(cur)===2;chs(cur).forEach(i=>all?read.delete(i):read.add(i));save();render()});
-$("months").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;cur=+b.dataset.d;render();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
+function render(){renderHoje();if(view==="ano")renderAno()}
+function go(v,push){view=["hoje","ano","lembrete"].includes(v)?v:"hoje";
+ document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+view);
+ document.querySelectorAll("nav.tabs button").forEach(b=>{if(b.dataset.v===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ if(push!==false){const h=view==="hoje"?"":"#"+view;if(location.hash!==h)history.replaceState(null,"",h||location.pathname)}
+ if(view==="ano")renderAno();if(view==="lembrete")renderRem();scrollTo(0,0)}
+
+$("chs").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const i=+b.dataset.c;read.has(i)?read.delete(i):read.add(i);save();render();onRead()});
+$("mark").addEventListener("click",()=>{const all=state(cur)===2;chs(cur).forEach(i=>all?read.delete(i):read.add(i));save();render();onRead()});
+$("months").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;cur=+b.dataset.d;render();go("hoje")});
 $("prev").addEventListener("click",()=>{if(cur>0){cur--;render()}});
 $("next").addEventListener("click",()=>{if(cur<364){cur++;render()}});
 $("hoje").addEventListener("click",()=>{cur=todayIdx();render()});
-$("pick").addEventListener("change",e=>{const[y,m,d]=e.target.value.split("-").map(Number);if(y===2027){cur=dayOf(new Date(y,m-1,d));render()}});
-addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
+$("pick").addEventListener("change",e=>{const[y,m,d]=e.target.value.split("-").map(Number);if(y===2027){cur=dayOf(new Date(y,m-1,d));render();go("hoje")}});
+document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)go(b.dataset.v)});
+addEventListener("hashchange",()=>go(location.hash.slice(1),false));
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||view!=="hoje")return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
+// Volta para o dia de hoje quando o app é reaberto num outro dia.
+let lastDay=todayIdx();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&todayIdx()!==lastDay){lastDay=cur=todayIdx();render()}});
+
+// ---------- Lembrete diário ----------
+// Primeiro aviso no horário escolhido; se a leitura do dia não for marcada, repete a cada N horas até o horário final.
+let rem=Object.assign({on:false,time:"07:00",every:3,until:"21:00",sent:0},ls.get(RKEY,{})),timer=null;
+const canNotify="Notification" in window&&"serviceWorker" in navigator;
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const mins=s=>{const[h,m]=s.split(":").map(Number);return h*60+m};
+const hm=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+const slots=()=>{const a=mins(rem.time),u=Math.max(mins(rem.until),a),r=[a];if(+rem.every>0)for(let t=a+rem.every*60;t<=u;t+=rem.every*60)r.push(t);return r};
+const at=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(n/60),n%60).getTime();
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const doneToday=()=>state(todayIdx())===2&&dayOf(new Date())>=0;
+let syncT=null;
+function syncSW(){clearTimeout(syncT);syncT=setTimeout(async()=>{ // guarda os ajustes para o service worker conseguir avisar
+ try{const c=await caches.open("biblia-config");const refs=[];for(let d=0;d<365;d++)refs.push(ref(d));
+  const prev=await c.match("./config.json").then(r=>r&&r.json()).catch(()=>null);if(prev&&prev.sent>rem.sent){rem.sent=prev.sent;ls.set(RKEY,rem)}
+  await c.put("./config.json",new Response(JSON.stringify({on:rem.on,slots:slots(),sent:rem.sent,doneDay:doneToday()?ymd(new Date()):"",refs}),{headers:{"Content-Type":"application/json"}}))}catch(e){}
+ try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync){if(rem.on)await reg.periodicSync.register("lembrete",{minInterval:36e5});else await reg.periodicSync.unregister("lembrete")}}catch(e){}
+},300)}
+async function notify(test){
+ const d=todayIdx(),body=(dayOf(new Date())<0?"Começa em 1º de janeiro: ":"Leitura de hoje: ")+ref(d);
+ try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("Hora da leitura da Bíblia",{body,icon:"icons/icon-192.png",badge:"icons/icon-192.png",tag:"leitura",renotify:true,lang:"pt-BR"})}
+ catch(e){try{new Notification("Hora da leitura da Bíblia",{body,icon:"icons/icon-192.png"})}catch(e2){}}
+ if(!test){rem.sent=Date.now();ls.set(RKEY,rem);syncSW()}
+}
+async function clearShown(){try{const reg=await navigator.serviceWorker.ready;(await reg.getNotifications({tag:"leitura"})).forEach(n=>n.close())}catch(e){}}
+function schedule(){clearTimeout(timer);if(!rem.on||!canNotify||Notification.permission!=="granted")return;
+ const now=new Date(),t=Date.now(),list=slots().map(n=>at(now,n));
+ const due=list.filter(x=>x<=t).pop();
+ if(due&&!doneToday()&&rem.sent<due&&t-due<36e5)notify();
+ const next=list.find(x=>x>t)||at(new Date(t+864e5),slots()[0]);
+ timer=setTimeout(schedule,Math.min(next-t+1000,2**31-1));
+}
+const onRead=()=>{syncSW();if(doneToday())clearShown()};
+function renderRem(){
+ $("remOn").checked=rem.on;$("remTime").value=rem.time;$("remEvery").value=String(rem.every);$("remUntil").value=rem.until;
+ $("untilRow").hidden=!(+rem.every>0);
+ let m="";
+ if(!canNotify)m="Este navegador não mostra notificações. Use a agenda abaixo.";
+ else if(Notification.permission==="denied")m="As notificações estão bloqueadas para este site. Libere nos ajustes do navegador ou use a agenda abaixo.";
+ else if(rem.on){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  m="Avisos às "+slots().map(hm).join(", ")+", até você marcar a leitura do dia. Com o app aberto ou em segundo plano, todos chegam. "+(ios?"No iPhone, com o app fechado, os avisos não chegam: use a agenda abaixo.":standalone()?"Com o app fechado, o Android avisa quando o sistema deixa, então pode atrasar ou pular algum.":"Instale o app para ter mais chance de aviso com ele fechado.")}
+ else m="Desligado.";
+ $("remMsg").textContent=m;$("remTest").disabled=!canNotify||Notification.permission==="denied";
+ $("ics").href=icsUrl();$("gcal").href=gcalUrl();
+}
+const changed=()=>{rem.sent=Math.max(rem.sent,...slots().map(n=>at(new Date(),n)).filter(x=>x<=Date.now()),0);ls.set(RKEY,rem);syncSW();schedule();renderRem()};
+$("remOn").addEventListener("change",async e=>{
+ if(e.target.checked&&canNotify&&Notification.permission!=="granted"){const p=await Notification.requestPermission().catch(()=>"denied");if(p!=="granted")e.target.checked=false}
+ rem.on=e.target.checked&&canNotify&&Notification.permission==="granted";changed()});
+$("remTime").addEventListener("change",e=>{if(e.target.value){rem.time=e.target.value;changed()}});
+$("remUntil").addEventListener("change",e=>{if(e.target.value){rem.until=e.target.value;changed()}});
+$("remEvery").addEventListener("change",e=>{rem.every=+e.target.value;changed()});
+$("remTest").addEventListener("click",async()=>{if(Notification.permission!=="granted"){const p=await Notification.requestPermission().catch(()=>"denied");if(p!=="granted"){renderRem();return}}notify(true);renderRem()});
+// Agenda: 365 eventos, um por dia, com aviso no horário escolhido.
+let icsBlob=null;
+function icsUrl(){const[h,m]=rem.time.split(":").map(Number),pad=n=>String(n).padStart(2,"0"),stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+ const esc=s=>s.replace(/[\\,;]/g,x=>"\\"+x);
+ let out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Biblia em um ano//PT-BR","CALSCALE:GREGORIAN","X-WR-CALNAME:Bíblia em um ano"];
+ for(let d=0;d<365;d++){const dt=dateOf(d),day=dt.getFullYear()+pad(dt.getMonth()+1)+pad(dt.getDate()),eh=m+15>=60?h+1:h,em=(m+15)%60;
+  out.push("BEGIN:VEVENT","UID:biblia-2027-"+d+"@francwrlanh19-ai.github.io","DTSTAMP:"+stamp,"DTSTART:"+day+"T"+pad(h)+pad(m)+"00","DTEND:"+day+"T"+pad(Math.min(eh,23))+pad(eh>23?59:em)+"00","SUMMARY:"+esc("Leitura: "+ref(d)),"DESCRIPTION:"+esc("Dia "+(d+1)+" de 365 · https://francwrlanh19-ai.github.io/Biblia/"),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc("Leitura: "+ref(d)),"TRIGGER:PT0M","END:VALARM","END:VEVENT")}
+ out.push("END:VCALENDAR");
+ if(icsBlob)URL.revokeObjectURL(icsBlob);icsBlob=URL.createObjectURL(new Blob([out.join("\r\n")],{type:"text/calendar"}));return icsBlob}
+function gcalUrl(){const[h,m]=rem.time.split(":").map(Number),pad=n=>String(n).padStart(2,"0"),now=new Date(),s=dayOf(now)>0&&dayOf(now)<365?now:new Date(2027,0,1);
+ const day=s.getFullYear()+pad(s.getMonth()+1)+pad(s.getDate()),eh=m+15>=60?h+1:h,em=(m+15)%60;
+ return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Leitura da Bíblia")+"&details="+encodeURIComponent("Abra o app para ver a leitura do dia: https://francwrlanh19-ai.github.io/Biblia/")+"&dates="+day+"T"+pad(h)+pad(m)+"00/"+day+"T"+pad(Math.min(eh,23))+pad(eh>23?59:em)+"00&recur="+encodeURIComponent("RRULE:FREQ=DAILY;UNTIL=20271231T235959Z")}
+
+const start=async d=>{if(d&&Number.isInteger(d.cur))cur=d.cur;render();go(location.hash.slice(1),false);
+ try{const r=await (await caches.open("biblia-config")).match("./config.json");const c=r&&await r.json();if(c&&c.sent>rem.sent){rem.sent=c.sent;ls.set(RKEY,rem)}}catch(e){}
+ schedule();if(rem.on)syncSW()};
+setInterval(()=>{if(!document.hidden)schedule()},6e4);
 window.claude?.hot?.snapshot?.(()=>({cur}));
-const start=d=>{if(d&&Number.isInteger(d.cur))cur=d.cur;render()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
@@ -190,9 +325,8 @@ no.addEventListener("click",()=>close("dispensado"));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!box.hidden)close("dispensado")});
 document.getElementById("howInstall").addEventListener("click",open);
 if(installed())document.getElementById("howInstall").hidden=true;
-// No iPhone não existe aviso automático do navegador; no Android, espera um pouco pelo aviso e, se não vier, mostra os passos.
 if(!get()&&!installed()&&(ios||android))setTimeout(()=>{if(box.hidden&&!get())open()},ios?1500:4000);
-if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>

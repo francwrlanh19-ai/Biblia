@@ -17,3 +17,9 @@ Abra `index.html` no navegador.
 O app pode ser instalado como aplicativo (PWA): `manifest.webmanifest` traz nome, cores e ícones, e `sw.js` guarda os arquivos para abrir sem internet. Na primeira visita aparece um convite em português: no Android o botão instala direto; no iPhone o convite mostra os passos (Compartilhar > Adicionar à Tela de Início). Depois de fechado ou instalado, o convite não volta; o link "Instalar o app" no rodapé abre de novo.
 
 Ao mudar qualquer arquivo do app, aumente a versão em `CACHE` no `sw.js` para os celulares pegarem a versão nova.
+
+## Telas
+
+- **Hoje:** só o cartão com a leitura do dia, os capítulos para marcar e o botão de marcar o dia.
+- **Ano:** o calendário com os 365 dias.
+- **Lembrete:** notificação diária (primeiro aviso às 07:00, repetindo a cada 3 horas até as 21:00 enquanto a leitura do dia não for marcada; tudo ajustável). Sem servidor, os avisos chegam com certeza com o app aberto ou em segundo plano; com o app fechado, só no Android com o app instalado e quando o sistema deixa (Periodic Background Sync). Para um aviso garantido, a tela oferece as 365 leituras como eventos de agenda (.ics) ou um evento diário no Google Agenda.
