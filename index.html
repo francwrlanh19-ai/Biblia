@@ -248,6 +248,9 @@ body:not([data-v=hoje]) main{margin-top:0}
 body:not([data-v=hoje]) #v-plano,body:not([data-v=hoje]) #v-notas,body:not([data-v=hoje]) #v-lembrete{margin-top:12px}
 nav.tabs button[aria-current=page]{color:var(--acc)}
 @media (max-width:700px){#v-plano,#v-notas{margin-top:90px}.dia .cc button{width:52px;min-height:52px;font-size:17px}}
+.dia .chk{flex:none;width:52px;min-height:52px;padding:0;border-radius:50%;background:transparent;border:2px solid var(--line);color:transparent;display:flex;align-items:center;justify-content:center}
+.dia .chk svg{width:26px;height:26px}
+.dia .chk.on{background:var(--acc);border-color:var(--acc);color:#221a16}
 </style>
 <script>
 // Se o celular abrir a versão "para computador" (tela larga), aumenta tudo para caber na largura do aparelho.
@@ -280,7 +283,7 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 </section>
 <section class="view w wide" id="v-plano" hidden>
 <h2 class="big">O ano inteiro</h2>
-<p class="lead">365 dias, cerca de 3 capítulos por dia, na ordem da Bíblia. Toque nos números para marcar os capítulos lidos; toque no dia para anotar.</p>
+<p class="lead">365 dias, cerca de 3 capítulos por dia, na ordem da Bíblia. Toque no círculo para marcar o dia como lido; toque no dia para anotar.</p>
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="busca" placeholder="Buscar um livro, ex.: Salmos" aria-label="Buscar um livro" autocomplete="off"></label>
 <div id="plano"></div>
 <p class="lead" id="semRes" hidden>Nenhum dia com esse livro.</p>
@@ -389,13 +392,12 @@ function renderPlano(){
   if(q&&!books(d).some(b=>norm(b).includes(q)))continue;n++;
   const dt=dateOf(d);if(dt.getMonth()!==mo){mo=dt.getMonth();h+='<h3 class="mh">'+MES[mo][0].toUpperCase()+MES[mo].slice(1)+' <small>de 2027</small></h3>'}
   const nt=notas[d]&&notas[d].text?'<span class="dn">'+esc(notas[d].text.split("\n")[0])+'</span>':"";
-  h+='<div class="dia'+(d===now?" hoje":"")+'" id="dia-'+d+'"><button class="open" data-n="'+d+'" aria-label="Anotar '+dt.getDate()+" de "+MES[mo]+": "+esc(ref(d))+'"><span class="dd">'+dt.getDate()+" de "+MES[mo]+(d===now?" · hoje":"")+'</span><span class="dr">'+esc(ref(d))+'</span>'+nt+'</button><div class="cc">'+
-   chs(d).map(i=>{const on=read.has(i);return '<button data-c="'+i+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'" aria-label="'+BK[CH[i][0]][0]+" "+CH[i][1]+'">'+CH[i][1]+'</button>'}).join("")+'</div></div>';
+  h+='<div class="dia'+(d===now?" hoje":"")+'" id="dia-'+d+'"><button class="open" data-n="'+d+'" aria-label="Anotar '+dt.getDate()+" de "+MES[mo]+": "+esc(ref(d))+'"><span class="dd">'+dt.getDate()+" de "+MES[mo]+(d===now?" · hoje":"")+'</span><span class="dr">'+esc(ref(d))+'</span>'+nt+'</button>'+(()=>{const on=state(d)===2;return '<button class="chk'+(on?" on":"")+'" data-day="'+d+'" aria-pressed="'+on+'" aria-label="Marcar '+dt.getDate()+" de "+MES[mo]+' como lido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>'})()+'</div>';
  }
  $("plano").innerHTML=h;$("semRes").hidden=n>0;planoBuilt=true;
 }
 $("busca").addEventListener("input",renderPlano);
-$("plano").addEventListener("click",e=>{const c=e.target.closest("[data-c]");if(c){const i=+c.dataset.c;read.has(i)?read.delete(i):read.add(i);save();c.classList.toggle("on",read.has(i));c.setAttribute("aria-pressed",read.has(i));renderHoje();onRead();return}
+$("plano").addEventListener("click",e=>{const c=e.target.closest("[data-day]");if(c){const d=+c.dataset.day,all=state(d)===2;chs(d).forEach(i=>all?read.delete(i):read.add(i));save();c.classList.toggle("on",!all);c.setAttribute("aria-pressed",!all);renderHoje();onRead();$("streakN").textContent=streakInfo().s;return}
  const o=e.target.closest("[data-n]");if(o)openEd(+o.dataset.n)});
 
 // ---------- Ofensiva (dias seguidos) e congelamentos ----------

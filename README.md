@@ -21,7 +21,7 @@ Ao mudar qualquer arquivo do app, aumente a versão em `CACHE` no `sw.js` para o
 ## Telas
 
 - **Hoje:** só o cartão com a leitura do dia, os capítulos para marcar e o botão de marcar o dia.
-- **Plano:** os 365 dias em lista, com busca por livro; toque nos números para marcar capítulos e no dia para anotar.
+- **Plano:** os 365 dias em lista, com busca por livro; toque no círculo para marcar o dia como lido e no dia para anotar.
 - **Notas:** calendário do mês com as anotações de cada dia, a ofensiva (dias seguidos) e os congelamentos (a cada 7 dias seguidos ganha 1, até 2; um dia perdido gasta um e a ofensiva continua), e a lista do que já foi escrito. As notas ficam salvas no aparelho.
 - **Lembrete** (sino no topo): notificação diária (primeiro aviso às 07:00, repetindo a cada 3 horas até as 21:00 enquanto a leitura do dia não for marcada; tudo ajustável). Sem servidor, os avisos chegam com certeza com o app aberto ou em segundo plano; com o app fechado, só no Android com o app instalado e quando o sistema deixa (Periodic Background Sync). Para um aviso garantido, a tela oferece as 365 leituras como eventos de agenda (.ics) ou um evento diário no Google Agenda.
 
