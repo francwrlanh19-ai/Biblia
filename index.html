@@ -243,6 +243,9 @@ dialog#ed::backdrop{background:rgba(10,6,4,.6)}
 .ghost{background:none;border-color:transparent;color:var(--mute);padding:0 6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 nav.tabs{background:#2a201b}
+body:not([data-v=hoje]) header{padding-bottom:18px}
+body:not([data-v=hoje]) main{margin-top:0}
+body:not([data-v=hoje]) #v-plano,body:not([data-v=hoje]) #v-notas,body:not([data-v=hoje]) #v-lembrete{margin-top:12px}
 nav.tabs button[aria-current=page]{color:var(--acc)}
 @media (max-width:700px){#v-plano,#v-notas{margin-top:90px}.dia .cc button{width:52px;min-height:52px;font-size:17px}}
 </style>
@@ -429,7 +432,7 @@ $("calNext").addEventListener("click",()=>{if(calM<11){calM++;renderNotas()}});
 $("openRem").addEventListener("click",()=>go("lembrete"));
 function refresh(){if(view==="plano")renderPlano();if(view==="notas")renderNotas();$("streakN").textContent=streakInfo().s}
 function render(){renderHoje();refresh()}
-function go(v,push){view=["hoje","plano","notas","lembrete"].includes(v)?v:"hoje";
+function go(v,push){view=["hoje","plano","notas","lembrete"].includes(v)?v:"hoje";document.body.dataset.v=view;
  document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+view);
  document.querySelectorAll("nav.tabs button").forEach(b=>{if(b.dataset.v===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  if(push!==false){const h=view==="hoje"?"":"#"+view;if(location.hash!==h)history.replaceState(null,"",h||location.pathname)}
