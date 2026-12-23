@@ -304,7 +304,7 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 <h2 class="big" id="lerRef"></h2>
 <div id="lerTexto"><p class="lead">Carregando…</p></div>
 <button class="prim" id="lerMark"></button>
-<p class="fonte">Texto: Bíblia de João Ferreira de Almeida, edição revista e corrigida de 1911, em domínio público (Projeto Gutenberg), com a grafia da época. Áudio com voz neural, gerado aos poucos para os próximos dias.</p>
+<p class="fonte">Texto: Bíblia de João Ferreira de Almeida, edição revista e corrigida de 1911, em domínio público (Projeto Gutenberg), com a grafia da época. Áudio com voz neural masculina, gerado aos poucos para os próximos dias.</p>
 </section>
 <section class="view w wide" id="v-plano" hidden>
 <h2 class="big">O ano inteiro</h2>
@@ -461,9 +461,9 @@ $("openRem").addEventListener("click",()=>go("lembrete"));
 function refresh(){if(view==="plano")renderPlano();if(view==="notas")renderNotas();$("streakN").textContent=streakInfo().s}
 // ---------- Ler e ouvir ----------
 let lerDia=0,audioIdx=null,player=null,tocando=-1;
-async function carregarAudios(){try{const r=await fetch("audio/index.json",{cache:"no-store"});audioIdx=r.ok?new Set((await r.json()).capitulos):new Set()}catch(e){audioIdx=new Set()}}
+let audioVer="";async function carregarAudios(){try{const r=await fetch("audio/index.json",{cache:"no-store"});const j=r.ok?await r.json():{capitulos:[]};audioIdx=new Set(j.capitulos);audioVer=j.versao||""}catch(e){audioIdx=new Set()}}
 function pararAudio(){if(player){player.pause();player=null}tocando=-1;document.querySelectorAll(".play").forEach(b=>{b.classList.remove("on");b.lastChild.textContent=" Ouvir"})}
-function tocar(c,btn){if(tocando===c){pararAudio();return}pararAudio();player=new Audio("audio/c"+String(c).padStart(4,"0")+".mp3");tocando=c;btn.classList.add("on");btn.lastChild.textContent=" Pausar";
+function tocar(c,btn){if(tocando===c){pararAudio();return}pararAudio();player=new Audio("audio/c"+String(c).padStart(4,"0")+".mp3"+(audioVer?"?v="+audioVer:""));tocando=c;btn.classList.add("on");btn.lastChild.textContent=" Pausar";
  player.play().catch(()=>{pararAudio()});player.onended=()=>{const lista=chs(lerDia),i=lista.indexOf(c);pararAudio();if(i>=0&&i<lista.length-1&&audioIdx.has(lista[i+1])){const nb=document.querySelector('[data-play="'+lista[i+1]+'"]');if(nb)tocar(lista[i+1],nb)}}}
 async function renderLer(){
  const d=lerDia,dt=dateOf(d);$("lerData").textContent=SEM[dt.getDay()]+", "+dt.getDate()+" de "+MES[dt.getMonth()]+" · Dia "+(d+1)+" de 365";$("lerRef").textContent=ref(d);

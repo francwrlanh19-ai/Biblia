@@ -24,6 +24,7 @@ permissions:
 jobs:
   gerar:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - name: Baixar o repositório
         uses: actions/checkout@v4
@@ -34,7 +35,9 @@ jobs:
           python-version: '3.11'
 
       - name: Instalar o gerador de voz
-        run: pip install --quiet edge-tts
+        run: |
+          pip install --quiet edge-tts
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
 
       - name: Gerar os áudios
         run: |

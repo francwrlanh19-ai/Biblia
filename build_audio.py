@@ -12,14 +12,23 @@ Saída:
   audio/index.json    (lista dos capítulos que têm áudio agora)
 """
 import asyncio
+import hashlib
 import datetime
 import json
 import os
+import re
+import subprocess
+import tempfile
 import sys
 from zoneinfo import ZoneInfo
 
-VOZ = os.environ.get("VOZ", "pt-BR-FranciscaNeural")
-RATE = os.environ.get("RATE", "+0%")
+# Voz masculina e firme: Antonio, um pouco mais grave e mais devagar.
+VOZ = os.environ.get("VOZ", "pt-BR-AntonioNeural")
+RATE = os.environ.get("RATE", "-15%")
+PITCH = os.environ.get("PITCH", "-6Hz")
+PAUSA_VERSICULO = float(os.environ.get("PAUSA_VERSICULO", "0.8"))  # segundos de silêncio entre versículos
+PAUSA_TITULO = float(os.environ.get("PAUSA_TITULO", "1.3"))        # depois do "Gênesis, capítulo 1"
+AJUSTE = f"{VOZ}|{RATE}|{PITCH}|{PAUSA_VERSICULO}|{PAUSA_TITULO}|pausas2"
 DIAS_ANTES = int(os.environ.get("DIAS_ANTES", "2"))
 DIAS_DEPOIS = int(os.environ.get("DIAS_DEPOIS", "14"))
 
@@ -42,6 +51,12 @@ def nome_falado(nome):
     return FALADO.get(nome, nome)
 
 
+def com_ponto(v):
+    """Garante pontuação no fim do versículo, para a voz fazer uma pausa entre eles."""
+    v = v.strip()
+    return v if v[-1:] in ".!?:;" else v + "."
+
+
 def capitulos_da_janela(plano, hoje):
     # Antes de o plano começar, conta a partir do dia 1, para já ter as primeiras semanas.
     d0 = max(0, (hoje - datetime.date(2027, 1, 1)).days)
@@ -53,17 +68,56 @@ def capitulos_da_janela(plano, hoje):
     return quero
 
 
-async def sintetizar(texto, destino):
+def falar_pausado(t):
+    """Deixa as pausas da pontuação mais claras para a voz: ponto e vírgula e dois-pontos
+    viram pausas maiores, e travessões viram vírgulas."""
+    t = re.sub(r"\s*;\s*", ". ", t)
+    t = re.sub(r"\s*[—–]\s*", ", ", t)
+    return t
+
+
+async def falar(texto, destino):
     import edge_tts
-    for tentativa in range(4):
+    for tentativa in range(5):
         try:
-            await edge_tts.Communicate(text=texto, voice=VOZ, rate=RATE).save(destino + ".tmp")
-            os.replace(destino + ".tmp", destino)
+            await edge_tts.Communicate(text=texto, voice=VOZ, rate=RATE, pitch=PITCH).save(destino)
             return
         except Exception as e:  # rede instável: espera e tenta de novo
             print(f"  falhou ({e}), tentando de novo…", flush=True)
-            await asyncio.sleep(5 * (tentativa + 1))
+            await asyncio.sleep(4 * (tentativa + 1))
     raise SystemExit(f"Não consegui gerar {destino}")
+
+
+def silencio(segundos, destino):
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
+                    "-t", str(segundos), "-c:a", "libmp3lame", "-b:a", "48k", destino], check=True)
+
+
+async def sintetizar_capitulo(titulo, versiculos, destino):
+    """Gera cada versículo separado e junta tudo com silêncios entre eles."""
+    with tempfile.TemporaryDirectory() as tmp:
+        partes = [os.path.join(tmp, f"p{i:04d}.mp3") for i in range(len(versiculos) + 1)]
+        sem = asyncio.Semaphore(4)
+
+        async def um(i, t):
+            async with sem:
+                await falar(t, partes[i])
+
+        await asyncio.gather(*(um(i, t) for i, t in enumerate([titulo] + [falar_pausado(com_ponto(v)) for v in versiculos])))
+        pausa_v, pausa_t = os.path.join(tmp, "pv.mp3"), os.path.join(tmp, "pt.mp3")
+        silencio(PAUSA_VERSICULO, pausa_v)
+        silencio(PAUSA_TITULO, pausa_t)
+        ordem = [partes[0], pausa_t]
+        for i, parte in enumerate(partes[1:]):
+            ordem.append(parte)
+            if i < len(partes) - 2:
+                ordem.append(pausa_v)
+        lista = os.path.join(tmp, "lista.txt")
+        with open(lista, "w", encoding="utf-8") as f:
+            f.writelines(f"file '{x}'\n" for x in ordem)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", lista,
+                        "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k", destino + ".tmp.mp3"], check=True)
+        os.replace(destino + ".tmp.mp3", destino)
 
 
 async def main():
@@ -76,6 +130,16 @@ async def main():
     quero = capitulos_da_janela(plano, hoje)
     os.makedirs("audio", exist_ok=True)
     apagados = 0
+    # Se a voz ou o jeito de ler mudou, refaz todos os áudios.
+    try:
+        antigo = json.load(open("audio/index.json", encoding="utf-8")).get("ajuste")
+    except Exception:
+        antigo = None
+    if antigo != AJUSTE:
+        for f in os.listdir("audio"):
+            if f.endswith(".mp3"):
+                os.remove(os.path.join("audio", f))
+                apagados += 1
     for f in os.listdir("audio"):
         if f.startswith("c") and f.endswith(".mp3") and int(f[1:5]) not in quero:
             os.remove(os.path.join("audio", f))
@@ -86,12 +150,12 @@ async def main():
         if os.path.exists(destino):
             continue
         nome, cap = CAPS[c]
-        falado = (f"{nome_falado(nome)}." if LIVROS[[n for n, _ in LIVROS].index(nome)][1] == 1 else f"{nome_falado(nome)}, capítulo {cap}.") + "\n\n" + "\n".join(texto[c])
+        titulo = f"{nome_falado(nome)}." if LIVROS[[n for n, _ in LIVROS].index(nome)][1] == 1 else f"{nome_falado(nome)}, capítulo {cap}."
         print(f"Gerando {nome} {cap}…", flush=True)
-        await sintetizar(falado, destino)
+        await sintetizar_capitulo(titulo, texto[c], destino)
         novos += 1
     tem = sorted(int(f[1:5]) for f in os.listdir("audio") if f.startswith("c") and f.endswith(".mp3"))
-    json.dump({"voz": VOZ, "capitulos": tem}, open("audio/index.json", "w", encoding="utf-8"))
+    json.dump({"voz": VOZ, "ajuste": AJUSTE, "versao": int(hashlib.md5(AJUSTE.encode()).hexdigest()[:6], 16), "capitulos": tem}, open("audio/index.json", "w", encoding="utf-8"))
     print(f"Pronto: {novos} novos, {apagados} apagados, {len(tem)} no site.")
 
 
