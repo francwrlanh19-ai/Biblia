@@ -41,7 +41,7 @@ button:disabled{opacity:.35;cursor:default}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .round{width:44px;padding:0;border-radius:50%;font-size:22px;line-height:1}
 .ref{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(34px,9vw,46px);font-weight:700;text-align:center;margin:26px 0 4px;line-height:1.1}
-.note{color:var(--mute);font-size:14px;margin:0;text-align:center}
+.note{color:var(--mute);font-size:14px;margin:0 0 22px;text-align:center}
 .chs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:22px 0}
 .chs button{min-width:48px;padding:0 12px;border-radius:24px}
 .chs button.on{background:var(--done);border-color:var(--done);color:#fff}
@@ -277,7 +277,7 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 </div>
 <div class="ref" id="ref"></div>
 <p class="note" id="info"></p>
-<div class="chs" id="chs"></div>
+<div class="chs" id="chs" hidden></div>
 <button class="prim" id="mark"></button>
 <button class="link" id="hoje" hidden>Voltar para hoje</button>
 </div>
@@ -372,7 +372,7 @@ function renderHoje(){
  const t=$("dayTitle");t.textContent="";const s=document.createElement("small"),b=document.createElement("b");
  s.textContent=(cur===todayIdx()&&now>=0&&now<365?"Hoje · ":"")+"Dia "+(cur+1)+" de 365";b.textContent=SEM[dt.getDay()]+", "+dt.getDate()+" de "+MES[dt.getMonth()];t.append(s,b);
  $("ref").textContent=ref(cur);
- $("info").textContent=(now<0&&cur===0?"O plano começa em 1º de janeiro de 2027. ":"")+c.length+(c.length>1?" capítulos. Toque em cada um quando terminar.":" capítulo. Toque nele quando terminar.");
+ $("info").textContent=(now<0&&cur===0?"O plano começa em 1º de janeiro de 2027. ":"")+c.length+(c.length>1?" capítulos. Quando terminar a leitura, toque no botão abaixo.":" capítulo. Quando terminar a leitura, toque no botão abaixo.");
  $("chs").innerHTML=c.map(i=>{const[b,n]=CH[i],on=read.has(i);return '<button data-c="'+i+'" class="'+(on?"on":"")+'" aria-pressed="'+on+'" aria-label="'+BK[b][0]+" "+n+'">'+(multi?short(BK[b][0])+" ":"")+n+'</button>'}).join("");
  const m=$("mark");m.textContent=st===2?"Leitura do dia feita ✓":"Marcar o dia como lido";m.classList.toggle("on",st===2);
  $("prev").disabled=cur===0;$("next").disabled=cur===364;$("hoje").hidden=cur===todayIdx();
