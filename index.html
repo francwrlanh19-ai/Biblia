@@ -263,7 +263,12 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 .play svg{width:18px;height:18px}
 .play.on{background:var(--acc);color:#221a16}
 .semaudio{color:var(--mute);font-size:14px}
-.vv{font:19px/1.75 var(--serif);margin:0 0 10px}
+.vv{font:var(--fs,19px)/1.75 var(--serif);margin:0 0 10px}
+.lertop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tam{display:flex;gap:8px}
+.tam button{min-width:52px;min-height:44px;padding:0 12px;border-radius:14px;background:transparent;border:1px solid var(--line);color:var(--ink,inherit);font:600 16px var(--serif)}
+.tam button:last-child{font-size:21px}
+.tam button:disabled{opacity:.35}
 .vv sup{font:600 12px Inter,sans-serif;color:var(--acc);margin-right:4px}
 #lerMark{margin-top:26px}
 .fonte{color:var(--mute);font-size:13px;margin:18px 0 0}
@@ -299,7 +304,7 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 <div class="mini" id="mini"></div>
 </section>
 <section class="view w" id="v-ler" hidden>
-<button class="voltar" id="lerVoltar">‹ Voltar</button>
+<div class="lertop"><button class="voltar" id="lerVoltar">‹ Voltar</button><div class="tam" role="group" aria-label="Tamanho da letra"><button id="fMenos" aria-label="Diminuir a letra">A−</button><button id="fMais" aria-label="Aumentar a letra">A+</button></div></div>
 <p class="lead" id="lerData"></p>
 <h2 class="big" id="lerRef"></h2>
 <div id="lerTexto"><p class="lead">Carregando…</p></div>
@@ -479,6 +484,10 @@ async function renderLer(){
 }
 $("lerBtn").addEventListener("click",()=>{lerDia=cur;go("ler")});
 $("lerVoltar").addEventListener("click",()=>{pararAudio();go("hoje")});
+// Tamanho da letra do texto bíblico, guardado no aparelho.
+(function(){const MIN=15,MAX=31,el=$("lerTexto");let t=+localStorage.getItem("biblia-fonte")||19;
+ const ap=()=>{t=Math.max(MIN,Math.min(MAX,t));el.style.setProperty("--fs",t+"px");$("fMenos").disabled=t<=MIN;$("fMais").disabled=t>=MAX;localStorage.setItem("biblia-fonte",t)};
+ $("fMenos").addEventListener("click",()=>{t-=2;ap()});$("fMais").addEventListener("click",()=>{t+=2;ap()});ap()})();
 $("lerTexto").addEventListener("click",e=>{const b=e.target.closest("[data-play]");if(b)tocar(+b.dataset.play,b)});
 $("lerMark").addEventListener("click",()=>{const all=state(lerDia)===2;chs(lerDia).forEach(i=>all?read.delete(i):read.add(i));save();render();onRead();const st=state(lerDia)===2;$("lerMark").textContent=st?"Leitura do dia feita ✓":"Marcar o dia como lido";$("lerMark").classList.toggle("on",st)});
 function render(){renderHoje();refresh()}
