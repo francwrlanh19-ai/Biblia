@@ -29,7 +29,7 @@ h1{font-size:26px}
 .bar{height:6px;background:rgba(255,255,255,.18);border-radius:4px;margin-top:12px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--acc);width:0}
 .prog{margin:6px 0 0;font-size:14px;color:#f1e3df}
-main{margin-top:-80px;padding:0 16px 32px}
+main{margin-top:-58px;padding:0 16px 32px}
 .view[hidden]{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 22px 22px;box-shadow:0 14px 40px rgba(40,10,15,.18)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -101,7 +101,7 @@ nav.tabs button[aria-current=page]{font-weight:600}
 /* Celular: ocupa a tela toda, letras e botões maiores, cartão usando a altura da tela */
 @media (max-width:700px){
  body{font-size:17px}
- header{padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 92px}
+ header{padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 70px}
  h1{font-size:30px}
  .prog{font-size:15px}
  .bar{height:8px}
@@ -141,7 +141,7 @@ nav.tabs button[aria-current=page]{font-weight:600}
 
 /* mesma coisa quando o celular abre a versão para computador */
 :root.zoomed body{font-size:17px}
-:root.zoomed header{padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 92px}
+:root.zoomed header{padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 70px}
 :root.zoomed h1{font-size:30px}
 :root.zoomed .prog{font-size:15px}
 :root.zoomed .bar{height:8px}
@@ -183,7 +183,8 @@ nav.tabs button[aria-current=page]{font-weight:600}
 .streak{display:inline-flex;align-items:center;gap:4px;color:var(--acc);font-size:16px}
 .streak svg{width:22px;height:22px}
 .streak b{color:#fff}
-.hb{background:transparent;border-color:rgba(255,255,255,.25);color:#fff;width:40px;min-height:40px}
+.hb{background:transparent;border-color:rgba(255,255,255,.25);color:#fff;width:38px;min-height:38px;height:38px}
+.hb svg{width:20px;height:20px;display:block;margin:auto}
 h2.big{font:600 clamp(34px,9vw,46px)/1.1 var(--serif);margin:8px 0 8px}
 h2.big.sm{font-size:clamp(28px,7.5vw,38px);margin-top:34px}
 .lead{color:var(--mute);font-size:17px;margin:0 0 18px}
@@ -243,7 +244,7 @@ dialog#ed::backdrop{background:rgba(10,6,4,.6)}
 .ghost{background:none;border-color:transparent;color:var(--mute);padding:0 6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 nav.tabs{background:#2a201b}
-body:not([data-v=hoje]) header{padding-bottom:18px}
+:root body:not([data-v=hoje]) header{padding-bottom:14px}
 body:not([data-v=hoje]) main{margin-top:0}
 body:not([data-v=hoje]) #v-plano,body:not([data-v=hoje]) #v-notas,body:not([data-v=hoje]) #v-lembrete{margin-top:12px}
 nav.tabs button[aria-current=page]{color:var(--acc)}
@@ -467,8 +468,9 @@ function refresh(){if(view==="plano")renderPlano();if(view==="notas")renderNotas
 // ---------- Ler e ouvir ----------
 let lerDia=0,audioIdx=null,player=null,tocando=-1;
 let audioVer="";async function carregarAudios(){try{const r=await fetch("audio/index.json",{cache:"no-store"});const j=r.ok?await r.json():{capitulos:[]};audioIdx=new Set(j.capitulos);audioVer=j.versao||""}catch(e){audioIdx=new Set()}}
-function pararAudio(){if(player){player.pause();player=null}tocando=-1;document.querySelectorAll(".play").forEach(b=>{b.classList.remove("on");b.lastChild.textContent=" Ouvir"})}
-function tocar(c,btn){if(tocando===c){pararAudio();return}pararAudio();player=new Audio("audio/c"+String(c).padStart(4,"0")+".mp3"+(audioVer?"?v="+audioVer:""));tocando=c;btn.classList.add("on");btn.lastChild.textContent=" Pausar";
+function pararAudio(){if(player){player.pause();player=null}tocando=-1;document.querySelectorAll(".play").forEach(b=>{b.classList.remove("on");b.querySelector("path").setAttribute("d",ICO_PLAY);b.lastChild.textContent=" Ouvir"})}
+const ICO_PLAY="M8 5v14l11-7z",ICO_PAUSA="M6 5h4v14H6zM14 5h4v14h-4z";
+function tocar(c,btn){if(tocando===c){pararAudio();return}pararAudio();player=new Audio("audio/c"+String(c).padStart(4,"0")+".mp3"+(audioVer?"?v="+audioVer:""));tocando=c;btn.classList.add("on");btn.querySelector("path").setAttribute("d",ICO_PAUSA);btn.lastChild.textContent=" Pausar";
  player.play().catch(()=>{pararAudio()});player.onended=()=>{const lista=chs(lerDia),i=lista.indexOf(c);pararAudio();if(i>=0&&i<lista.length-1&&audioIdx.has(lista[i+1])){const nb=document.querySelector('[data-play="'+lista[i+1]+'"]');if(nb)tocar(lista[i+1],nb)}}}
 async function renderLer(){
  const d=lerDia,dt=dateOf(d);$("lerData").textContent=SEM[dt.getDay()]+", "+dt.getDate()+" de "+MES[dt.getMonth()]+" · Dia "+(d+1)+" de 365";$("lerRef").textContent=ref(d);
