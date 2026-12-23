@@ -1,11 +1,14 @@
 // Service worker: guarda o app no aparelho para abrir mesmo sem internet.
 // Ao mudar qualquer arquivo do app, aumente a versão abaixo.
-const CACHE = "biblia-v8";
+const CACHE = "biblia-v9";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  // A versão nova espera o botão "Atualizar" do app (mensagem "atualizar").
 });
+
+self.addEventListener("message", e => { if (e.data === "atualizar") self.skipWaiting(); });
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== "biblia-config").map(k => caches.delete(k)))).then(() => self.clients.claim()));
