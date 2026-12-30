@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-title" content="Bíblia">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Serif:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Cormorant+Garamond:wght@600;700&family=Noto+Serif:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#221a16;--card:#2e231d;--ink:#f1e6dc;--mute:#b8a596;--line:#4a382e;--wine:#7a2a14;--acc:#e8913a;--done:#e8913a;--curo:#e8913a;--serif:"Noto Serif",Georgia,serif}
+:root{--onacc:#221a16;color-scheme:dark;--bg:#221a16;--card:#2e231d;--ink:#f1e6dc;--mute:#b8a596;--line:#4a382e;--wine:#7a2a14;--acc:#e8913a;--done:#e8913a;--curo:#e8913a;--serif:"Noto Serif",Georgia,serif}
 
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -203,7 +203,7 @@ h2.big.sm{font-size:clamp(28px,7.5vw,38px);margin-top:34px}
 .dn{display:block;color:var(--mute);font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
 .dia .cc{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:58%}
 .dia .cc button{width:48px;min-height:48px;padding:0;border-radius:50%;font-size:16px;background:transparent}
-.dia .cc button.on{background:var(--acc);border-color:var(--acc);color:#221a16;font-weight:600}
+.dia .cc button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
 .stk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .stk div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px}
 .stk svg{width:30px;height:30px;color:var(--acc);flex:none}
@@ -218,7 +218,7 @@ h2.big.sm{font-size:clamp(28px,7.5vw,38px);margin-top:34px}
 .days button{position:relative;border:0;background:none;color:var(--ink);font-size:19px;min-height:52px;padding:0;border-radius:50%;aspect-ratio:1;max-width:52px;margin:3px auto;width:100%}
 .days button.done{background:rgba(232,145,58,.22)}
 .days button.today{box-shadow:inset 0 0 0 2px var(--acc)}
-.days button.sel{background:var(--acc);color:#221a16;font-weight:600}
+.days button.sel{background:var(--acc);color:var(--onacc);font-weight:600}
 .days button.note::after{content:"";position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--acc)}
 .days button.sel.note::after{background:#221a16}
 .days button.frz{color:#9cc9e8}
@@ -242,6 +242,72 @@ dialog#ed::backdrop{background:rgba(10,6,4,.6)}
 .edb span{flex:1}
 .prim.sm{width:auto;min-height:48px;font-size:16px}
 .ghost{background:none;border-color:transparent;color:var(--mute);padding:0 6px}
+
+/* Modo claro, cor creme */
+:root[data-tema=claro]{color-scheme:light;--bg:#f6f0e7;--card:#fffaf3;--ink:#2f2622;--mute:#86766b;--line:#e5d9ca;--wine:#7b6a60;--acc:#b0652a;--done:#b0652a;--onacc:#fff}
+[data-tema=claro] header{background:#eee3d4;color:var(--ink)}
+[data-tema=claro] .prog{color:var(--mute)}
+[data-tema=claro] .bar{background:rgba(70,45,30,.12)}
+[data-tema=claro] .hb{border-color:var(--line);color:var(--ink);background:var(--card)}
+[data-tema=claro] .streak b{color:var(--ink)}
+[data-tema=claro] nav.tabs{background:var(--card)}
+[data-tema=claro] .card{box-shadow:0 10px 30px rgba(90,60,40,.10)}
+[data-tema=claro] dialog::backdrop{background:rgba(60,40,30,.35)}
+[data-tema=claro] .days button.done,[data-tema=claro] .leg .fill{background:rgba(176,101,42,.18)}
+
+/* ---------- Notas (diário) ---------- */
+.nhead{display:flex;align-items:center;gap:14px;margin:4px 0 14px}
+.nico{flex:none;width:56px;height:56px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.nico svg{width:28px;height:28px}
+.nhead h2{font:600 clamp(26px,7vw,32px)/1.1 var(--serif);margin:0}
+.nhead p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.strip{display:flex;align-items:center;gap:6px;margin:0 -4px 8px}
+.mes{position:relative;flex:none;display:inline-flex;align-items:center;gap:4px;color:var(--mute);font-size:17px;padding:0 6px;min-height:48px}
+.mes svg{width:14px;height:14px}
+.mes select{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}
+.semana{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:2px;padding:4px 0 10px}
+.semana::-webkit-scrollbar{display:none}
+.semana button{position:relative;flex:0 0 calc(100%/7);scroll-snap-align:center;background:none;border:0;padding:0;min-height:50px;color:var(--ink);font-size:18px;border-radius:50%}
+.semana button span{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%}
+.semana button.fut{color:var(--mute);opacity:.6}
+.semana button.hoje span{font-weight:700}
+.semana button.sel span{border:2px dotted var(--ink)}
+.semana button.tem::after{content:"";position:absolute;left:50%;bottom:-4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--mute)}
+.nbusca{margin:0 0 10px}
+.ndh{display:flex;align-items:center;gap:14px;margin:22px 0 12px;font:600 18px Inter,sans-serif;color:var(--ink);scroll-margin-top:12px}
+.ndh::after{content:"";flex:1;height:1px;background:var(--line)}
+.ndh.pulo{color:var(--acc)}
+.ne{display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px;width:100%;text-align:left;background:none;border:0;padding:0;margin:0 0 18px;color:var(--ink);min-height:auto;border-radius:12px}
+.ne time{color:var(--mute);font-size:16px;padding-top:2px}
+.nfs{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 12px 0;padding-right:16px;scrollbar-width:none}
+.nfs::-webkit-scrollbar{display:none}
+.nfs img{flex:none;width:min(42vw,170px);aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:var(--line)}
+.nref{display:block;color:var(--mute);font-size:14px;margin-bottom:4px}
+.ntx{margin:0;font:17px/1.75 "Courier Prime","Courier New",monospace;white-space:pre-wrap;word-break:break-word}
+.nvazio{color:var(--mute);font-size:17px;line-height:1.6;margin-top:18px}
+.nbar{display:none;position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom));z-index:6;padding:0 16px;gap:12px;align-items:center;max-width:620px;margin:0 auto}
+body[data-v=notas] .nbar{display:flex}
+body[data-v=notas] #v-notas{padding-bottom:96px}
+.nova{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;border-radius:34px;background:var(--wine);border-color:var(--wine);color:#fff;font-size:19px;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+[data-tema=claro] .nova{background:#7b6a60;border-color:#7b6a60}
+.nova svg,.nlupa svg{width:24px;height:24px}
+.nlupa{flex:none;width:62px;min-height:62px;height:62px;border-radius:50%;padding:0;background:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+dialog#ed{padding:16px 18px 20px}
+.edtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.edtop b{font:600 21px var(--serif)}
+.edq{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:15px;margin-bottom:6px}
+.edq input{flex:1;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:46px}
+.edref{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px;margin:6px 0 10px}
+.edref button{min-height:32px;padding:0 10px;font-size:13px;background:none}
+.edfs{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}
+.edfs div{position:relative;flex:none}
+.edfs img{width:88px;height:116px;object-fit:cover;border-radius:12px;display:block}
+.edfs button{position:absolute;top:4px;right:4px;width:28px;min-height:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:0;font-size:16px;line-height:1}
+.addf{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:0 14px;min-height:46px;color:var(--ink);cursor:pointer;margin-bottom:10px}
+.addf svg{width:20px;height:20px}
+#edX{font:17px/1.6 "Courier Prime","Courier New",monospace}
+.edobs{color:var(--mute);font-size:13px;margin:8px 0 0}
+#edDel{color:#d9735a;margin-top:10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 nav.tabs{background:#2a201b}
 :root body:not([data-v=hoje]) header{padding-bottom:14px}
@@ -251,9 +317,9 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 @media (max-width:700px){#v-plano,#v-notas{margin-top:90px}.dia .cc button{width:52px;min-height:52px;font-size:17px}}
 .dia .chk{flex:none;width:52px;min-height:52px;padding:0;border-radius:50%;background:transparent;border:2px solid var(--line);color:transparent;display:flex;align-items:center;justify-content:center}
 .dia .chk svg{width:26px;height:26px}
-.dia .chk.on{background:var(--acc);border-color:var(--acc);color:#221a16}
+.dia .chk.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:20;margin:0 auto;max-width:520px;display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--card);border:1px solid var(--acc);border-radius:18px;padding:12px 12px 12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:16px}
-.upd .prim{background:var(--acc);border-color:var(--acc);color:#221a16}
+.upd .prim{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .ler{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin-bottom:10px;border:1px solid var(--acc);color:var(--acc);background:transparent;font-weight:600;font-size:16px}
 .ler svg{width:22px;height:22px}
 #v-ler{margin-top:12px}
@@ -262,7 +328,7 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 .cap h3{margin:0;font:600 26px var(--serif)}
 .play{display:inline-flex;align-items:center;gap:8px;border-color:var(--acc);color:var(--acc);background:transparent;border-radius:30px;font-weight:600}
 .play svg{width:18px;height:18px}
-.play.on{background:var(--acc);color:#221a16}
+.play.on{background:var(--acc);color:var(--onacc)}
 .semaudio{color:var(--mute);font-size:14px}
 .vv{font:var(--fs,19px)/1.75 var(--serif);margin:0 0 10px}
 .lertop{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -275,6 +341,9 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 .fonte{color:var(--mute);font-size:13px;margin:18px 0 0}
 </style>
 <script>
+try{if(localStorage.getItem("biblia-tema")==="claro"){document.documentElement.dataset.tema="claro";document.querySelector('meta[name=theme-color]').content="#eee3d4"}}catch(e){}
+</script>
+<script>
 // Se o celular abrir a versão "para computador" (tela larga), aumenta tudo para caber na largura do aparelho.
 (function(){try{const fit=()=>{const r=document.documentElement,w=r.clientWidth,s=Math.min(screen.width,screen.height);
  if(matchMedia("(pointer:coarse)").matches&&s<700&&w>s*1.3){const z=w/s;r.style.zoom=z.toFixed(3);r.style.setProperty("--zh",(innerHeight/z)+"px");r.classList.add("zoomed")}else{r.style.zoom="";r.classList.remove("zoomed")}};
@@ -283,7 +352,7 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 </head>
 <body>
 <header><div class="w">
-<div class="hrow"><h1>Bíblia em um ano</h1><div class="hbtns"><span class="streak" id="streak" title="Ofensiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.8-3-6.4-4.4-9.4-.9 2.3-2.1 3.5-3.6 4.2.3-2.6-.4-5.2-2.3-8.2C7.9 5.9 5 9.3 5 15.4 5 19.1 7.6 22 12 22z"/></svg><b id="streakN">0</b></span><button class="round hb" id="openRem" aria-label="Lembrete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button></div></div>
+<div class="hrow"><h1>Bíblia em um ano</h1><div class="hbtns"><span class="streak" id="streak" title="Ofensiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.8-3-6.4-4.4-9.4-.9 2.3-2.1 3.5-3.6 4.2.3-2.6-.4-5.2-2.3-8.2C7.9 5.9 5 9.3 5 15.4 5 19.1 7.6 22 12 22z"/></svg><b id="streakN">0</b></span><button class="round hb" id="temaBtn" aria-label="Modo claro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="temaIco" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button class="round hb" id="openRem" aria-label="Lembrete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button></div></div>
 <div class="bar"><i id="bar"></i></div>
 <p class="prog" id="prog"></p>
 </div></header>
@@ -319,26 +388,24 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 <div id="plano"></div>
 <p class="lead" id="semRes" hidden>Nenhum dia com esse livro.</p>
 </section>
-<section class="view w wide" id="v-notas" hidden>
-<h2 class="big">Suas anotações</h2>
-<p class="lead">Toque em um dia do calendário para escrever ou reler o que você anotou sobre aquela leitura.</p>
-<div class="stk" id="stk"></div>
-<div class="cal">
-<div class="calh"><button class="round" id="calPrev" aria-label="Mês anterior">‹</button><h3 id="calT"></h3><button class="round" id="calNext" aria-label="Próximo mês">›</button></div>
-<div class="wk"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span></div>
-<div class="days" id="calD"></div>
-<div class="leg"><span><i class="dot"></i>com anotação</span><span><i class="fill"></i>leitura concluída</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4 7l16 10M20 7 4 17M9 3l3 2 3-2M9 21l3-2 3 2"/></svg>congelado</span></div>
-</div>
-<h2 class="big sm">O que você já escreveu</h2>
+<section class="view w" id="v-notas" hidden>
+<div class="nhead"><span class="nico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg></span><div><h2>Suas notas</h2><p id="nCount"></p></div></div>
+<div class="strip"><label class="mes"><span id="mesLbl"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="mesSel" aria-label="Escolher o mês"></select></label><div class="semana" id="semana" role="group" aria-label="Pular para um dia"></div></div>
+<label class="search nbusca" id="nBuscaBox" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="nBusca" placeholder="Buscar nas notas" aria-label="Buscar nas notas" autocomplete="off"></label>
 <div id="notasLista"></div>
 </section>
+<div class="nbar"><button class="nova" id="novaNota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 3.8a5 5 0 0 0-7.1 0L5 12v7h7l8.2-8.1a5 5 0 0 0 0-7.1zM16 8 2 22M17.5 15H9"/></svg>nova nota</button><button class="nlupa" id="nLupa" aria-label="Buscar nas notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></div>
 <dialog id="ed" aria-labelledby="edT">
 <form method="dialog" id="edF">
-<p class="eddate" id="edD"></p>
-<h3 id="edT"></h3>
-<label class="sr" for="edX">Sua anotação</label>
-<textarea id="edX" rows="7" placeholder="Uma dúvida, um pensamento, uma oração…"></textarea>
-<div class="edb"><button type="button" id="edDel" class="ghost">Apagar</button><span></span><button type="button" id="edNo">Fechar</button><button type="submit" class="prim sm" id="edOk">Salvar</button></div>
+<div class="edtop"><button type="button" id="edNo" class="ghost">Fechar</button><b id="edT">Nova nota</b><button type="submit" class="prim sm" id="edOk">Salvar</button></div>
+<label class="edq">Quando<input type="datetime-local" id="edQ"></label>
+<p class="edref" id="edRef" hidden><span id="edRefT"></span><button type="button" id="edRefX">Tirar</button></p>
+<div class="edfs" id="edFs"></div>
+<label class="addf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>Adicionar foto<input type="file" id="edFile" accept="image/*" multiple hidden></label>
+<label class="sr" for="edX">Sua nota</label>
+<textarea id="edX" rows="7" placeholder="O que essa leitura falou com você?"></textarea>
+<p class="edobs">As fotos ficam guardadas só neste celular.</p>
+<button type="button" id="edDel" class="ghost">Apagar nota</button>
 </form>
 </dialog>
 <section class="view w" id="v-lembrete" hidden>
@@ -423,14 +490,14 @@ function renderPlano(){
  for(let d=0;d<365;d++){
   if(q&&!books(d).some(b=>norm(b).includes(q)))continue;n++;
   const dt=dateOf(d);if(dt.getMonth()!==mo){mo=dt.getMonth();h+='<h3 class="mh">'+MES[mo][0].toUpperCase()+MES[mo].slice(1)+' <small>de 2027</small></h3>'}
-  const nt=notas[d]&&notas[d].text?'<span class="dn">'+esc(notas[d].text.split("\n")[0])+'</span>':"";
+  const nd=notasDoDia(d)[0],nt=nd&&nd.txt?'<span class="dn">'+esc(nd.txt.split("\n")[0])+'</span>':"";
   h+='<div class="dia'+(d===now?" hoje":"")+'" id="dia-'+d+'"><button class="open" data-n="'+d+'" aria-label="Anotar '+dt.getDate()+" de "+MES[mo]+": "+esc(ref(d))+'"><span class="dd">'+dt.getDate()+" de "+MES[mo]+(d===now?" · hoje":"")+'</span><span class="dr">'+esc(ref(d))+'</span>'+nt+'</button>'+(()=>{const on=state(d)===2;return '<button class="chk'+(on?" on":"")+'" data-day="'+d+'" aria-pressed="'+on+'" aria-label="Marcar '+dt.getDate()+" de "+MES[mo]+' como lido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>'})()+'</div>';
  }
  $("plano").innerHTML=h;$("semRes").hidden=n>0;planoBuilt=true;
 }
 $("busca").addEventListener("input",renderPlano);
 $("plano").addEventListener("click",e=>{const c=e.target.closest("[data-day]");if(c){const d=+c.dataset.day,all=state(d)===2;chs(d).forEach(i=>all?read.delete(i):read.add(i));save();c.classList.toggle("on",!all);c.setAttribute("aria-pressed",!all);renderHoje();onRead();$("streakN").textContent=streakInfo().s;return}
- const o=e.target.closest("[data-n]");if(o)openEd(+o.dataset.n)});
+ const o=e.target.closest("[data-n]");if(o)abrirNotaDoDia(+o.dataset.n)});
 
 // ---------- Ofensiva (dias seguidos) e congelamentos ----------
 // Cada 7 dias seguidos ganham 1 congelamento (no máximo 2). Um dia que passou sem leitura gasta um congelamento e a ofensiva continua.
@@ -438,31 +505,87 @@ function streakInfo(){const now=dayOf(new Date()),frozen=new Set();let s=0,f=0;
  for(let d=0;d<Math.min(now,365);d++){if(state(d)===2){s++;if(s%7===0)f=Math.min(2,f+1)}else if(f>0){f--;frozen.add(d)}else s=0}
  if(now>=0&&now<365&&state(now)===2)s++;return{s,f,frozen}}
 
-// ---------- Notas ----------
-let calM=Math.min(11,Math.max(0,new Date().getFullYear()===2027?new Date().getMonth():0)),edDay=null;
+// ---------- Notas (diário com fotos) ----------
+const N2="biblia-notas2";let diario=ls.get(N2,null);
+if(!Array.isArray(diario)){diario=[];Object.keys(notas).forEach(k=>{const n=notas[k];if(n&&n.text){const dt=dateOf(+k);diario.push({id:"m"+k,t:n.at||new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12).getTime(),dia:+k,txt:n.text,fotos:[]})}});ls.set(N2,diario)}
+const saveD=()=>ls.set(N2,diario);
+const notasDoDia=d=>diario.filter(n=>n.dia===d).sort((a,b)=>b.t-a.t);
+const MESC=["jan.","fev.","mar.","abr.","maio","jun.","jul.","ago.","set.","out.","nov.","dez."];
+const meia=t=>{const x=new Date(t);return new Date(x.getFullYear(),x.getMonth(),x.getDate())};
+const ymd2=x=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
+const p2=n=>String(n).padStart(2,"0");
+// Fotos no IndexedDB (localStorage é pequeno demais para fotos)
+let fdb=null;const FDB=()=>fdb||(fdb=new Promise((ok,er)=>{const r=indexedDB.open("biblia-fotos",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)}));
+async function fotoPut(id,blob){const db=await FDB();return new Promise((ok,er)=>{const tx=db.transaction("f","readwrite");tx.objectStore("f").put(blob,id);tx.oncomplete=ok;tx.onerror=()=>er(tx.error)})}
+async function fotoGet(id){try{const db=await FDB();return await new Promise(ok=>{const r=db.transaction("f").objectStore("f").get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}}
+async function fotoDel(id){try{const db=await FDB();await new Promise(ok=>{const tx=db.transaction("f","readwrite");tx.objectStore("f").delete(id);tx.oncomplete=ok;tx.onerror=ok})}catch(e){}}
+const fUrl=new Map();async function fotoUrl(id){if(fUrl.has(id))return fUrl.get(id);const b=await fotoGet(id),u=b?URL.createObjectURL(b):"";fUrl.set(id,u);return u}
+async function comprimir(file){try{const img=await createImageBitmap(file),M=1400,k=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(b=>ok(b||file),"image/jpeg",.82))}catch(e){return file}}
+let selD=meia(Date.now()),pular=false;
+function mesesOpc(){const set=new Set(),h=new Date();set.add(h.getFullYear()*12+h.getMonth());for(let m=0;m<12;m++)set.add(2027*12+m);diario.forEach(n=>{const x=new Date(n.t);set.add(x.getFullYear()*12+x.getMonth())});set.add(selD.getFullYear()*12+selD.getMonth());return [...set].sort((a,b)=>a-b)}
+const rotMes=(y,m)=>MESC[m]+(y!==new Date().getFullYear()?" "+y:"");
 function renderNotas(){
- const st=streakInfo(),now=dayOf(new Date());
- $("stk").innerHTML='<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.8-3-6.4-4.4-9.4-.9 2.3-2.1 3.5-3.6 4.2.3-2.6-.4-5.2-2.3-8.2C7.9 5.9 5 9.3 5 15.4 5 19.1 7.6 22 12 22z"/></svg><p style="margin:0"><b>'+st.s+'</b><span>'+(st.s===1?"dia seguido":"dias seguidos")+'</span></p></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:#9cc9e8"><path d="M12 2v20M4 7l16 10M20 7 4 17M9 3l3 2 3-2M9 21l3-2 3 2"/></svg><p style="margin:0"><b>'+st.f+'</b><span>'+(st.f===1?"congelamento":"congelamentos")+'</span></p></div>';
- $("calT").innerHTML=MES[calM][0].toUpperCase()+MES[calM].slice(1)+' <small>de 2027</small>';
- $("calPrev").disabled=calM===0;$("calNext").disabled=calM===11;
- const first=(new Date(2027,calM,1).getDay()+6)%7,n=new Date(2027,calM+1,0).getDate();let h='<span></span>'.repeat(first);
- for(let i=1;i<=n;i++){const d=dayOf(new Date(2027,calM,i)),cls=[state(d)===2?"done":"",notas[d]&&notas[d].text?"note":"",d===now?"today":"",st.frozen.has(d)?"frz":""].join(" ");
-  h+='<button data-n="'+d+'" class="'+cls+'" aria-label="'+i+" de "+MES[calM]+(notas[d]&&notas[d].text?", com anotação":"")+(state(d)===2?", leitura concluída":"")+(st.frozen.has(d)?", congelado":"")+'">'+i+'</button>'}
- $("calD").innerHTML=h;
- const ks=Object.keys(notas).filter(k=>notas[k]&&notas[k].text).map(Number).sort((a,b)=>b-a);
- $("notasLista").innerHTML=ks.length?ks.map(d=>{const dt=dateOf(d);return '<button class="nota" data-n="'+d+'"><small>'+dt.getDate()+" de "+MES[dt.getMonth()]+'</small><b>'+esc(ref(d))+'</b><span>'+esc(notas[d].text)+'</span></button>'}).join(""):'<p class="vazio">Nenhuma anotação ainda. Quando um trecho chamar sua atenção (uma dúvida, um pensamento, uma oração), toque no dia e escreva aqui.</p>';
+ const st=streakInfo(),hj=meia(Date.now()),q=norm($("nBusca").value.trim());
+ $("nCount").textContent=diario.length+(diario.length===1?" nota":" notas")+" · "+st.s+(st.s===1?" dia seguido":" dias seguidos")+(st.f?" · "+st.f+" ❄":"");
+ const y=selD.getFullYear(),m=selD.getMonth();
+ $("mesLbl").textContent=rotMes(y,m);
+ $("mesSel").innerHTML=mesesOpc().map(v=>{const yy=Math.floor(v/12),mm=v%12;return '<option value="'+v+'"'+(yy===y&&mm===m?" selected":"")+'>'+MES[mm]+" de "+yy+'</option>'}).join("");
+ const tem=new Set(diario.map(n=>ymd2(meia(n.t)))),n=new Date(y,m+1,0).getDate();let h="";
+ for(let i=1;i<=n;i++){const dt=new Date(y,m,i),k=ymd2(dt),cl=[dt>hj?"fut":"",+dt===+hj?"hoje":"",+dt===+selD?"sel":"",tem.has(k)?"tem":""].join(" ");
+  h+='<button data-k="'+k+'" class="'+cl+'" aria-label="'+i+" de "+MES[m]+(tem.has(k)?", com nota":"")+'"'+(+dt===+selD?' aria-current="date"':'')+'><span>'+i+'</span></button>'}
+ const sem=$("semana");sem.innerHTML=h;
+ const sb=sem.querySelector(".sel");if(sb)sem.scrollLeft=sb.offsetLeft-sem.clientWidth/2+sb.offsetWidth/2;
+ let lista=diario.slice().sort((a,b)=>b.t-a.t);
+ if(q)lista=lista.filter(x=>norm(x.txt||"").includes(q)||(x.dia!=null&&norm(ref(x.dia)).includes(q)));
+ let out="",ult="";
+ lista.forEach(x=>{const d=new Date(x.t),k=ymd2(d);if(k!==ult){ult=k;out+='<h4 class="ndh" data-dk="'+k+'">'+d.getDate()+" de "+MESC[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?" de "+d.getFullYear():"")+'</h4>'}
+  out+='<button class="ne" data-id="'+esc(x.id)+'"><time>'+p2(d.getHours())+":"+p2(d.getMinutes())+'</time><div>'+((x.fotos&&x.fotos.length)?'<div class="nfs">'+x.fotos.map(f=>'<img data-f="'+esc(f)+'" alt="Foto da nota">').join("")+'</div>':'')+(x.dia!=null&&x.dia>=0&&x.dia<365?'<small class="nref">'+esc(ref(x.dia))+'</small>':'')+'<p class="ntx">'+esc(x.txt||"")+'</p></div></button>'});
+ $("notasLista").innerHTML=out||'<p class="nvazio">'+(q?"Nenhuma nota com essa busca.":"Nenhuma nota ainda. Toque em “nova nota” para guardar o que a leitura falou com você, com fotos se quiser.")+'</p>';
+ $("notasLista").querySelectorAll("img[data-f]").forEach(async im=>{const u=await fotoUrl(im.dataset.f);if(u)im.src=u;else im.remove()});
+ if(pular){pular=false;pularPara(ymd2(selD))}
 }
-function openEd(d){edDay=d;const dt=dateOf(d);$("edD").textContent=SEM[dt.getDay()]+", "+dt.getDate()+" de "+MES[dt.getMonth()];$("edT").textContent=ref(d);
- $("edX").value=(notas[d]&&notas[d].text)||"";$("edDel").hidden=!(notas[d]&&notas[d].text);
- const ed=$("ed");try{ed.showModal()}catch(e){ed.setAttribute("open","")}setTimeout(()=>$("edX").focus(),50)}
-function closeEd(){const ed=$("ed");try{ed.close()}catch(e){ed.removeAttribute("open")}}
-$("edF").addEventListener("submit",e=>{e.preventDefault();const t=$("edX").value.trim();if(t)notas[edDay]={text:t,at:Date.now()};else delete notas[edDay];saveN();closeEd();refresh()});
+// Pular: tocar num dia da semana leva às notas daquele dia (ou às mais próximas antes dele)
+function pularPara(k){const hs=[...document.querySelectorAll(".ndh")];hs.forEach(x=>x.classList.remove("pulo"));const alvo=hs.find(x=>x.dataset.dk<=k)||hs[hs.length-1];if(alvo){alvo.classList.add("pulo");alvo.scrollIntoView({behavior:"smooth",block:"start"})}}
+$("semana").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const[a,mo,d]=b.dataset.k.split("-").map(Number);selD=new Date(a,mo-1,d);pular=true;renderNotas()});
+$("mesSel").addEventListener("change",e=>{const v=+e.target.value,yy=Math.floor(v/12),mm=v%12,hj=meia(Date.now());selD=(yy===hj.getFullYear()&&mm===hj.getMonth())?hj:new Date(yy,mm,new Date(yy,mm+1,0)<hj?new Date(yy,mm+1,0).getDate():1);pular=true;renderNotas()});
+$("nLupa").addEventListener("click",()=>{const bx=$("nBuscaBox"),abre=bx.hidden;bx.hidden=!abre;if(abre){$("nBusca").focus();scrollTo({top:0,behavior:"smooth"})}else{$("nBusca").value="";renderNotas()}});
+$("nBusca").addEventListener("input",renderNotas);
+// Editor
+let edCur=null;
+const toLocal=t=>{const d=new Date(t);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"T"+p2(d.getHours())+":"+p2(d.getMinutes())};
+function diaDe(t){const d=dayOf(new Date(t));return d>=0&&d<365?d:null}
+function edRef(){const r=$("edRef");if(edCur.dia!=null){r.hidden=false;$("edRefT").textContent="Sobre a leitura: "+ref(edCur.dia)}else r.hidden=true}
+async function edFotos(){const box=$("edFs");box.innerHTML="";for(const f of edCur.fotos){const u=f.url||await fotoUrl(f.id);const w=document.createElement("div");w.innerHTML='<img alt="Foto"><button type="button" aria-label="Tirar foto">×</button>';w.querySelector("img").src=u;w.querySelector("button").onclick=()=>{edCur.fotos=edCur.fotos.filter(x=>x!==f);edFotos()};box.appendChild(w)}}
+function abrirEd(nota,dia){
+ const t=nota?nota.t:Date.now();
+ edCur={id:nota?nota.id:null,t,dia:nota?nota.dia:(dia!=null?dia:diaDe(t)),auto:!nota&&dia==null,fotos:nota?(nota.fotos||[]).map(id=>({id})):[],orig:nota?(nota.fotos||[]).slice():[]};
+ $("edT").textContent=nota?"Editar nota":"Nova nota";$("edQ").value=toLocal(t);$("edX").value=nota?nota.txt||"":"";$("edDel").hidden=!nota;edRef();edFotos();
+ const ed=$("ed");try{ed.showModal()}catch(e){ed.setAttribute("open","")}}
+function abrirNotaDoDia(d){const l=notasDoDia(d);abrirEd(l[0]||null,d)}
+function closeEd(){const ed=$("ed");try{ed.close()}catch(e){ed.removeAttribute("open")}edCur=null}
+$("edQ").addEventListener("change",()=>{const t=new Date($("edQ").value).getTime();if(!isNaN(t)){edCur.t=t;if(edCur.auto){edCur.dia=diaDe(t);edRef()}}});
+$("edRefX").addEventListener("click",()=>{edCur.dia=null;edCur.auto=false;edRef()});
+$("edFile").addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";for(const f of fs){const b=await comprimir(f);edCur.fotos.push({blob:b,url:URL.createObjectURL(b)})}edFotos()});
+$("edF").addEventListener("submit",async e=>{e.preventDefault();if(!edCur)return;const txt=$("edX").value.trim();
+ if(!txt&&!edCur.fotos.length){if(edCur.id)return apagarNota();closeEd();return}
+ $("edOk").disabled=true;const ids=[];
+ try{for(const f of edCur.fotos){if(f.id)ids.push(f.id);else{const id="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await fotoPut(id,f.blob);fUrl.set(id,f.url);ids.push(id)}}}catch(err){alert("Não consegui guardar a foto neste celular. A nota foi salva sem ela.")}
+ edCur.orig.filter(id=>!ids.includes(id)).forEach(fotoDel);
+ const nota={id:edCur.id||"n"+Date.now().toString(36),t:edCur.t,dia:edCur.dia,txt,fotos:ids};
+ const i=diario.findIndex(x=>x.id===nota.id);if(i>=0)diario[i]=nota;else diario.push(nota);saveD();
+ $("edOk").disabled=false;selD=meia(nota.t);closeEd();refresh()});
+async function apagarNota(){if(!edCur||!edCur.id)return closeEd();if(!confirm("Apagar esta nota?"))return;const n=diario.find(x=>x.id===edCur.id);if(n)(n.fotos||[]).forEach(fotoDel);diario=diario.filter(x=>x.id!==edCur.id);saveD();closeEd();refresh()}
 $("edNo").addEventListener("click",closeEd);
-$("edDel").addEventListener("click",()=>{delete notas[edDay];saveN();closeEd();refresh()});
-$("calD").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b)openEd(+b.dataset.n)});
-$("notasLista").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b)openEd(+b.dataset.n)});
-$("calPrev").addEventListener("click",()=>{if(calM>0){calM--;renderNotas()}});
-$("calNext").addEventListener("click",()=>{if(calM<11){calM++;renderNotas()}});
+$("edDel").addEventListener("click",apagarNota);
+$("novaNota").addEventListener("click",()=>abrirEd(null,null));
+$("notasLista").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b){const n=diario.find(x=>x.id===b.dataset.id);if(n)abrirEd(n)}});
+// Tema claro / escuro
+function aplicarTema(t){const c=t==="claro";if(c)document.documentElement.dataset.tema="claro";else delete document.documentElement.dataset.tema;
+ const mt=document.querySelector("meta[name=theme-color]");if(mt)mt.content=c?"#eee3d4":"#221a16";
+ $("temaBtn").setAttribute("aria-label",c?"Modo escuro":"Modo claro");
+ $("temaIco").setAttribute("d",c?"M12 4V2M12 22v-2M4.9 4.9 3.5 3.5M20.5 20.5l-1.4-1.4M4 12H2M22 12h-2M4.9 19.1l-1.4 1.4M20.5 3.5l-1.4 1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z":"M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z")}
+aplicarTema(localStorage.getItem("biblia-tema"));
+$("temaBtn").addEventListener("click",()=>{const novo=document.documentElement.dataset.tema==="claro"?"escuro":"claro";try{localStorage.setItem("biblia-tema",novo)}catch(e){}aplicarTema(novo)});
 $("openRem").addEventListener("click",()=>go("lembrete"));
 function refresh(){if(view==="plano")renderPlano();if(view==="notas")renderNotas();$("streakN").textContent=streakInfo().s}
 // ---------- Ler e ouvir ----------
