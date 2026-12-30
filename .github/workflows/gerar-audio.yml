@@ -42,6 +42,7 @@ jobs:
 
       - name: Gerar os áudios
         run: |
+          git pull --quiet origin main || true
           if [ -f texto/almeida.json ]; then
             python build_audio.py
           else
@@ -57,6 +58,6 @@ jobs:
             echo "Nada mudou."
           else
             git commit -m "Áudios da Bíblia para os próximos dias"
-            git pull --rebase origin main
+            git pull --rebase -X theirs origin main
             git push origin main
           fi
