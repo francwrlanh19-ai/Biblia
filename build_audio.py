@@ -85,15 +85,31 @@ def livro_do_titulo(titulo):
 
 
 def faixas_do_item(ident, n_caps):
-    """Devolve {capítulo: url do MP3} se o item tiver uma faixa por capítulo."""
+    """Devolve {capítulo: (url, primeiro, último)}: a faixa que tem aquele capítulo.
+
+    Alguns livros têm uma faixa por capítulo; outros (como Gênesis) têm uma faixa para
+    vários capítulos ("Capítulos 01 a 05"). Nesse caso o capítulo é recortado da faixa.
+    """
     meta = baixar_json(f"https://archive.org/metadata/{ident}")
-    mp3 = sorted(f["name"] for f in meta.get("files", []) if f["name"].lower().endswith("64kb.mp3"))
-    if len(mp3) == n_caps + 1:  # uma faixa de introdução a mais
-        mp3 = mp3[1:]
-    if len(mp3) != n_caps:
-        print(f"  LibriVox {ident}: {len(mp3)} faixas para {n_caps} capítulos, não uso.", flush=True)
+    fs = sorted((f for f in meta.get("files", []) if f["name"].lower().endswith("64kb.mp3")), key=lambda f: f["name"])
+    url = lambda f: f"https://archive.org/download/{ident}/{urllib.parse.quote(f['name'])}"
+    if len(fs) == n_caps + 1:  # uma faixa de introdução a mais
+        fs = fs[1:]
+    if len(fs) == n_caps:
+        return {i + 1: (url(f), i + 1, i + 1) for i, f in enumerate(fs)}
+    out = {}
+    for f in fs:
+        m = re.search(r"(\d+)\s*(?:a|-|–|ao?)\s*(\d+)", f.get("title", ""))
+        if not m:
+            print(f"  LibriVox {ident}: não entendi a faixa {f['name']} ({f.get('title')}), não uso.", flush=True)
+            return {}
+        i, j = int(m.group(1)), int(m.group(2))
+        for c in range(i, j + 1):
+            out[c] = (url(f), i, j)
+    if sorted(out) != list(range(1, n_caps + 1)):
+        print(f"  LibriVox {ident}: as faixas não cobrem os {n_caps} capítulos, não uso.", flush=True)
         return {}
-    return {i + 1: f"https://archive.org/download/{ident}/{urllib.parse.quote(nm)}" for i, nm in enumerate(mp3)}
+    return out
 
 
 def leituras_humanas():
@@ -102,7 +118,7 @@ def leituras_humanas():
         return {}
     itens = dict(LIBRIVOX)
     try:
-        q = 'collection:(librivoxaudio) AND language:(Portuguese) AND (title:(Almeida) OR title:(Bíblia) OR title:(Biblia))'
+        q = 'collection:(librivoxaudio) AND (title:(Almeida) OR title:(Bíblia) OR title:(Biblia) OR subject:(Almeida))'
         url = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
             {"q": q, "fl[]": ["identifier", "title"], "rows": 200, "output": "json"}, doseq=True)
         for d in baixar_json(url)["response"]["docs"]:
@@ -122,19 +138,24 @@ def leituras_humanas():
         try:
             base, n = inicio[livro]
             for cap, u in faixas_do_item(ident, n).items():
-                out[base + cap - 1] = u
+                out[base + cap - 1] = (u, base)
             print(f"  {livro}: leitura humana de {ident}", flush=True)
         except Exception as e:
             print(f"  {livro} ({ident}) falhou: {e}", flush=True)
     return out
 
 
-def baixar_mp3(url, destino):
-    tmp = destino + ".baixando"
+_cache_faixas = {}
+
+
+def baixar_faixa(url):
+    if url in _cache_faixas:
+        return _cache_faixas[url]
+    tmp = tempfile.NamedTemporaryFile(suffix=".mp3", delete=False).name
     req = urllib.request.Request(url, headers={"User-Agent": "biblia-em-um-ano/1.0"})
     for tentativa in range(4):
         try:
-            with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
+            with urllib.request.urlopen(req, timeout=180) as r, open(tmp, "wb") as f:
                 f.write(r.read())
             break
         except Exception as e:
@@ -143,11 +164,67 @@ def baixar_mp3(url, destino):
             time.sleep(5 * (tentativa + 1))
     else:
         raise RuntimeError(f"não consegui baixar {url}")
+    _cache_faixas[url] = tmp
+    return tmp
+
+
+def duracao(arq):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", arq],
+                       capture_output=True, text=True, check=True)
+    return float(r.stdout.strip())
+
+
+def silencios(arq):
+    """Lista de (meio, duração) dos silêncios da faixa."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", arq, "-af", "silencedetect=noise=-35dB:d=0.6", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    ini, out = None, []
+    for ln in r.stderr.splitlines():
+        m = re.search(r"silence_start: ([\d.]+)", ln)
+        if m:
+            ini = float(m.group(1))
+        m = re.search(r"silence_end: ([\d.]+) \| silence_duration: ([\d.]+)", ln)
+        if m and ini is not None:
+            out.append(((ini + float(m.group(1))) / 2, float(m.group(2))))
+            ini = None
+    return out
+
+
+_cortes = {}
+
+
+def cortes_da_faixa(url, arq, primeiro, ultimo, base, texto):
+    """Onde cada capítulo começa na faixa: estima pelo tamanho do texto e ajusta para a pausa
+    mais longa perto dali (o leitor faz uma pausa e anuncia o capítulo seguinte)."""
+    if url in _cortes:
+        return _cortes[url]
+    total = duracao(arq)
+    tam = [sum(len(v) for v in texto[base + c - 1]) for c in range(primeiro, ultimo + 1)]
+    sil = silencios(arq)
+    cortes, acum = [0.0], 0
+    for t in tam[:-1]:
+        acum += t
+        alvo = total * acum / sum(tam)
+        janela = [x for x in sil if abs(x[0] - alvo) < total * 0.08 and x[0] > cortes[-1] + 20]
+        cortes.append(max(janela, key=lambda x: x[1])[0] if janela else alvo)
+    cortes.append(total)
+    _cortes[url] = cortes
+    print(f"  cortes {primeiro}-{ultimo}: " + ", ".join(f"{c:.0f}s" for c in cortes), flush=True)
+    return cortes
+
+
+def baixar_mp3(faixa, destino, cap=None, base=0, texto=None):
+    url, primeiro, ultimo = faixa
+    arq = baixar_faixa(url)
+    corte = []
+    if primeiro != ultimo:
+        cs = cortes_da_faixa(url, arq, primeiro, ultimo, base, texto)
+        i = cap - primeiro
+        corte = ["-ss", f"{cs[i]:.2f}", "-to", f"{cs[i + 1]:.2f}"]
     # mono e 48 kbps, como os outros áudios, para o site ficar leve
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-ac", "1", "-ar", "24000",
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", arq] + corte + ["-ac", "1", "-ar", "24000",
                     "-c:a", "libmp3lame", "-b:a", "48k", destino + ".tmp.mp3"], check=True)
     os.replace(destino + ".tmp.mp3", destino)
-    os.remove(tmp)
 
 
 def nome_falado(nome):
@@ -259,7 +336,8 @@ async def main():
                 continue
             try:
                 print(f"Baixando leitura humana de {nome} {cap}…", flush=True)
-                baixar_mp3(humanas[c], destino)
+                faixa, base = humanas[c]
+                baixar_mp3(faixa, destino, cap, base, texto)
                 humanos_antes.add(c)
                 novos += 1
                 continue
