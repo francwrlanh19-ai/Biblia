@@ -61,6 +61,7 @@ LIBRIVOX = {
 }
 INGLES = {"Gênesis": "genesis", "Rute": "ruth", "Provérbios": "proverbs", "Eclesiastes": "ecclesiastes",
           "Cantares": "song of", "Salmos": "psalms", "Êxodo": "exodus", "Jó": "job", "Jonas": "jonah"}
+CORTE = "fala2"  # muda quando o jeito de recortar os capítulos muda: o robô refaz as leituras humanas
 USAR_LIBRIVOX = os.environ.get("USAR_LIBRIVOX", "1") == "1"
 
 
@@ -190,6 +191,44 @@ def silencios(arq):
     return out
 
 
+_whisper = None
+NUMEROS = {1: "primeiro um", 2: "segundo dois", 3: "terceiro três tres", 4: "quarto quatro", 5: "quinto cinco",
+           6: "sexto seis", 7: "sétimo setimo sete", 8: "oitavo oito", 9: "nono nove", 10: "décimo decimo dez"}
+
+
+def achar_anuncio(arq, alvo, cap, depois_de, total):
+    """Procura, perto de onde o capítulo deve começar, o leitor dizendo "Capítulo N"
+    (reconhecimento de fala com o Whisper, só nesse trecho). Devolve o segundo ou None."""
+    global _whisper
+    try:
+        if _whisper is None:
+            from faster_whisper import WhisperModel
+            _whisper = WhisperModel("base", device="cpu", compute_type="int8")
+        ini = max(depois_de, alvo - 150)
+        fim = min(total, alvo + 150)
+        if fim - ini < 20:
+            return None
+        tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{ini:.2f}", "-to", f"{fim:.2f}", "-i", arq,
+                        "-ac", "1", "-ar", "16000", tmp], check=True)
+        segs, _ = _whisper.transcribe(tmp, language="pt", word_timestamps=True, vad_filter=False)
+        palavras = [w for sg in segs for w in (sg.words or [])]
+        os.remove(tmp)
+        melhores = []
+        for i, w in enumerate(palavras):
+            if sem_acento(w.word).strip(" .,:;").startswith("capit"):
+                prox = " ".join(sem_acento(x.word) for x in palavras[i + 1:i + 3])
+                bate = str(cap) in prox or any(n in prox for n in sem_acento(NUMEROS.get(cap % 10 or 10, "")).split()) or \
+                    any(n in prox for n in sem_acento(NUMEROS.get(cap, "")).split())
+                melhores.append((0 if bate else 1, abs(ini + w.start - alvo), ini + w.start))
+        if melhores:
+            melhores.sort()
+            return max(depois_de, melhores[0][2] - 0.4)
+    except Exception as e:
+        print(f"  reconhecimento de fala indisponível ({e}); uso as pausas.", flush=True)
+    return None
+
+
 _cortes = {}
 
 
@@ -202,10 +241,14 @@ def cortes_da_faixa(url, arq, primeiro, ultimo, base, texto):
     tam = [sum(len(v) for v in texto[base + c - 1]) for c in range(primeiro, ultimo + 1)]
     sil = silencios(arq)
     cortes, acum = [0.0], 0
-    for t in tam[:-1]:
+    for k, t in enumerate(tam[:-1]):
         acum += t
         alvo = total * acum / sum(tam)
-        janela = [x for x in sil if abs(x[0] - alvo) < total * 0.08 and x[0] > cortes[-1] + 20]
+        achado = achar_anuncio(arq, alvo, primeiro + k + 1, cortes[-1] + 30, total)
+        if achado is not None:
+            cortes.append(achado)
+            continue
+        janela = [x for x in sil if abs(x[0] - alvo) < total * 0.06 and x[0] > cortes[-1] + 30]
         cortes.append(max(janela, key=lambda x: x[1])[0] if janela else alvo)
     cortes.append(total)
     _cortes[url] = cortes
@@ -320,7 +363,7 @@ async def main():
     except Exception:
         idx_antigo = {}
     antigo = idx_antigo.get("ajuste")
-    humanos_antes = set(idx_antigo.get("humanos", [])) if antigo == AJUSTE else set()
+    humanos_antes = set(idx_antigo.get("humanos", [])) if antigo == AJUSTE and idx_antigo.get("corte") == CORTE else set()
     humanas = leituras_humanas()
     if antigo != AJUSTE:
         for f in os.listdir("audio"):
@@ -357,7 +400,7 @@ async def main():
         novos += 1
     tem = sorted(int(f[1:5]) for f in os.listdir("audio") if f.startswith("c") and f.endswith(".mp3"))
     hum = sorted(c for c in humanos_antes if c in tem)
-    json.dump({"voz": VOZ, "ajuste": AJUSTE, "humanos": hum, "versao": int(hashlib.md5(AJUSTE.encode()).hexdigest()[:6], 16), "capitulos": tem}, open("audio/index.json", "w", encoding="utf-8"))
+    json.dump({"voz": VOZ, "ajuste": AJUSTE, "corte": CORTE, "humanos": hum, "versao": int(hashlib.md5(AJUSTE.encode()).hexdigest()[:6], 16), "capitulos": tem}, open("audio/index.json", "w", encoding="utf-8"))
     print(f"Pronto: {novos} novos, {apagados} apagados, {len(tem)} no site.")
 
 

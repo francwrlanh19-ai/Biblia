@@ -37,7 +37,7 @@ jobs:
 
       - name: Instalar o gerador de voz
         run: |
-          pip install --quiet edge-tts
+          pip install --quiet edge-tts faster-whisper
           command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
 
       - name: Gerar os áudios
