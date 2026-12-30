@@ -20,6 +20,9 @@ import re
 import subprocess
 import tempfile
 import sys
+import unicodedata
+import urllib.parse
+import urllib.request
 from zoneinfo import ZoneInfo
 
 # Voz masculina e firme: Antonio, um pouco mais grave e mais devagar.
@@ -45,6 +48,106 @@ FALADO = {
 }
 CAPS = [(nome, c) for nome, n in LIVROS for c in range(1, n + 1)]
 assert len(CAPS) == 1189
+
+
+# ---------- Leituras humanas do LibriVox (domínio público) ----------
+# Onde o LibriVox tem um livro da Almeida gravado por gente de verdade, o robô usa essa
+# gravação no lugar da voz sintética. Os itens abaixo são conhecidos; a busca no archive.org
+# acha livros novos que forem publicados depois.
+LIBRIVOX = {
+    "Gênesis": "biblia_alm_genesis_librivox",
+    "Rute": "livro_de_ruth_1811_librivox",
+    "Eclesiastes": "biblia_almeida_21_ecclesiastes_2202_librivox",
+}
+INGLES = {"Gênesis": "genesis", "Rute": "ruth", "Provérbios": "proverbs", "Eclesiastes": "ecclesiastes",
+          "Cantares": "song of", "Salmos": "psalms", "Êxodo": "exodus", "Jó": "job", "Jonas": "jonah"}
+USAR_LIBRIVOX = os.environ.get("USAR_LIBRIVOX", "1") == "1"
+
+
+def sem_acento(t):
+    return "".join(ch for ch in unicodedata.normalize("NFD", t) if unicodedata.category(ch) != "Mn").lower()
+
+
+def baixar_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "biblia-em-um-ano/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+def livro_do_titulo(titulo):
+    t = sem_acento(re.sub(r"^.*?\)\s*\d*\s*:?\s*", "", titulo) if ")" in titulo else titulo)
+    t = t.replace("ruth", "rute")
+    for nome, _ in LIVROS:
+        n = sem_acento(nome)
+        if re.search(r"\b" + re.escape(n) + r"\b", t) or (nome in INGLES and INGLES[nome] in t):
+            return nome
+    return None
+
+
+def faixas_do_item(ident, n_caps):
+    """Devolve {capítulo: url do MP3} se o item tiver uma faixa por capítulo."""
+    meta = baixar_json(f"https://archive.org/metadata/{ident}")
+    mp3 = sorted(f["name"] for f in meta.get("files", []) if f["name"].lower().endswith("64kb.mp3"))
+    if len(mp3) == n_caps + 1:  # uma faixa de introdução a mais
+        mp3 = mp3[1:]
+    if len(mp3) != n_caps:
+        print(f"  LibriVox {ident}: {len(mp3)} faixas para {n_caps} capítulos, não uso.", flush=True)
+        return {}
+    return {i + 1: f"https://archive.org/download/{ident}/{urllib.parse.quote(nm)}" for i, nm in enumerate(mp3)}
+
+
+def leituras_humanas():
+    """{índice do capítulo na Bíblia: url} de tudo que o LibriVox tem da Almeida."""
+    if not USAR_LIBRIVOX:
+        return {}
+    itens = dict(LIBRIVOX)
+    try:
+        q = 'collection:(librivoxaudio) AND language:(Portuguese) AND (title:(Almeida) OR title:(Bíblia) OR title:(Biblia))'
+        url = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
+            {"q": q, "fl[]": ["identifier", "title"], "rows": 200, "output": "json"}, doseq=True)
+        for d in baixar_json(url)["response"]["docs"]:
+            livro = livro_do_titulo(d.get("title", ""))
+            print(f"  achei no LibriVox: {d['identifier']} = {d.get('title')} -> {livro}", flush=True)
+            if livro and livro not in itens:
+                itens[livro] = d["identifier"]
+    except Exception as e:
+        print(f"  busca no archive.org falhou ({e}); uso só a lista conhecida.", flush=True)
+    inicio = {}
+    i = 0
+    for nome, n in LIVROS:
+        inicio[nome] = (i, n)
+        i += n
+    out = {}
+    for livro, ident in itens.items():
+        try:
+            base, n = inicio[livro]
+            for cap, u in faixas_do_item(ident, n).items():
+                out[base + cap - 1] = u
+            print(f"  {livro}: leitura humana de {ident}", flush=True)
+        except Exception as e:
+            print(f"  {livro} ({ident}) falhou: {e}", flush=True)
+    return out
+
+
+def baixar_mp3(url, destino):
+    tmp = destino + ".baixando"
+    req = urllib.request.Request(url, headers={"User-Agent": "biblia-em-um-ano/1.0"})
+    for tentativa in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
+                f.write(r.read())
+            break
+        except Exception as e:
+            print(f"  download falhou ({e}), tentando de novo…", flush=True)
+            import time
+            time.sleep(5 * (tentativa + 1))
+    else:
+        raise RuntimeError(f"não consegui baixar {url}")
+    # mono e 48 kbps, como os outros áudios, para o site ficar leve
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-ac", "1", "-ar", "24000",
+                    "-c:a", "libmp3lame", "-b:a", "48k", destino + ".tmp.mp3"], check=True)
+    os.replace(destino + ".tmp.mp3", destino)
+    os.remove(tmp)
 
 
 def nome_falado(nome):
@@ -132,9 +235,12 @@ async def main():
     apagados = 0
     # Se a voz ou o jeito de ler mudou, refaz todos os áudios.
     try:
-        antigo = json.load(open("audio/index.json", encoding="utf-8")).get("ajuste")
+        idx_antigo = json.load(open("audio/index.json", encoding="utf-8"))
     except Exception:
-        antigo = None
+        idx_antigo = {}
+    antigo = idx_antigo.get("ajuste")
+    humanos_antes = set(idx_antigo.get("humanos", [])) if antigo == AJUSTE else set()
+    humanas = leituras_humanas()
     if antigo != AJUSTE:
         for f in os.listdir("audio"):
             if f.endswith(".mp3"):
@@ -147,15 +253,29 @@ async def main():
     novos = 0
     for c in sorted(quero):
         destino = f"audio/c{c:04d}.mp3"
-        if os.path.exists(destino):
-            continue
         nome, cap = CAPS[c]
+        if c in humanas:
+            if os.path.exists(destino) and c in humanos_antes:
+                continue
+            try:
+                print(f"Baixando leitura humana de {nome} {cap}…", flush=True)
+                baixar_mp3(humanas[c], destino)
+                humanos_antes.add(c)
+                novos += 1
+                continue
+            except Exception as e:
+                print(f"  {e}; uso a voz sintética.", flush=True)
+                humanas.pop(c, None)
+        if os.path.exists(destino) and c not in humanos_antes:
+            continue
+        humanos_antes.discard(c)
         titulo = f"{nome_falado(nome)}." if LIVROS[[n for n, _ in LIVROS].index(nome)][1] == 1 else f"{nome_falado(nome)}, capítulo {cap}."
         print(f"Gerando {nome} {cap}…", flush=True)
         await sintetizar_capitulo(titulo, texto[c], destino)
         novos += 1
     tem = sorted(int(f[1:5]) for f in os.listdir("audio") if f.startswith("c") and f.endswith(".mp3"))
-    json.dump({"voz": VOZ, "ajuste": AJUSTE, "versao": int(hashlib.md5(AJUSTE.encode()).hexdigest()[:6], 16), "capitulos": tem}, open("audio/index.json", "w", encoding="utf-8"))
+    hum = sorted(c for c in humanos_antes if c in tem)
+    json.dump({"voz": VOZ, "ajuste": AJUSTE, "humanos": hum, "versao": int(hashlib.md5(AJUSTE.encode()).hexdigest()[:6], 16), "capitulos": tem}, open("audio/index.json", "w", encoding="utf-8"))
     print(f"Pronto: {novos} novos, {apagados} apagados, {len(tem)} no site.")
 
 

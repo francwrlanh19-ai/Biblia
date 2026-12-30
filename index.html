@@ -329,6 +329,7 @@ nav.tabs button[aria-current=page]{color:var(--acc)}
 .play{display:inline-flex;align-items:center;gap:8px;border-color:var(--acc);color:var(--acc);background:transparent;border-radius:30px;font-weight:600}
 .play svg{width:18px;height:18px}
 .play.on{background:var(--acc);color:var(--onacc)}
+.cap h3 small.hum{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:2px}
 .semaudio{color:var(--mute);font-size:14px}
 .vv{font:var(--fs,19px)/1.75 var(--serif);margin:0 0 10px}
 .lertop{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -379,7 +380,7 @@ try{if(localStorage.getItem("biblia-tema")==="claro"){document.documentElement.d
 <h2 class="big" id="lerRef"></h2>
 <div id="lerTexto"><p class="lead">Carregando…</p></div>
 <button class="prim" id="lerMark"></button>
-<p class="fonte">Texto: Bíblia de João Ferreira de Almeida, edição revista e corrigida de 1911, em domínio público (Projeto Gutenberg), com a grafia da época. Áudio com voz neural masculina, gerado aos poucos para os próximos dias.</p>
+<p class="fonte">Texto: Bíblia de João Ferreira de Almeida, edição revista e corrigida de 1911, em domínio público (Projeto Gutenberg), com a grafia da época. Áudio: onde existe, leitura humana do LibriVox (domínio público, Almeida de outra edição, então uma palavra ou outra pode mudar); nos outros livros, voz neural masculina. Gerado aos poucos para os próximos dias.</p>
 </section>
 <section class="view w wide" id="v-plano" hidden>
 <h2 class="big">O ano inteiro</h2>
@@ -590,7 +591,7 @@ $("openRem").addEventListener("click",()=>go("lembrete"));
 function refresh(){if(view==="plano")renderPlano();if(view==="notas")renderNotas();$("streakN").textContent=streakInfo().s}
 // ---------- Ler e ouvir ----------
 let lerDia=0,audioIdx=null,player=null,tocando=-1;
-let audioVer="";async function carregarAudios(){try{const r=await fetch("audio/index.json",{cache:"no-store"});const j=r.ok?await r.json():{capitulos:[]};audioIdx=new Set(j.capitulos);audioVer=j.versao||""}catch(e){audioIdx=new Set()}}
+let audioVer="",audioHum=new Set();async function carregarAudios(){try{const r=await fetch("audio/index.json",{cache:"no-store"});const j=r.ok?await r.json():{capitulos:[]};audioIdx=new Set(j.capitulos);audioHum=new Set(j.humanos||[]);audioVer=j.versao||""}catch(e){audioIdx=new Set()}}
 function pararAudio(){if(player){player.pause();player=null}tocando=-1;document.querySelectorAll(".play").forEach(b=>{b.classList.remove("on");b.querySelector("path").setAttribute("d",ICO_PLAY);b.lastChild.textContent=" Ouvir"})}
 const ICO_PLAY="M8 5v14l11-7z",ICO_PAUSA="M6 5h4v14H6zM14 5h4v14h-4z";
 function tocar(c,btn){if(tocando===c){pararAudio();return}pararAudio();player=new Audio("audio/c"+String(c).padStart(4,"0")+".mp3"+(audioVer?"?v="+audioVer:""));tocando=c;btn.classList.add("on");btn.querySelector("path").setAttribute("d",ICO_PAUSA);btn.lastChild.textContent=" Pausar";
@@ -604,7 +605,7 @@ async function renderLer(){
  if(lerDia!==d)return;
  box.innerHTML=chs(d).map((c,k)=>{const[b,n]=CH[c],nome=BK[b][1]===1?BK[b][0]:BK[b][0]+" "+n;
   const tem=audioIdx.has(c);
-  return '<div class="cap"><h3>'+esc(nome)+'</h3>'+(tem?'<button class="play" data-play="'+c+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Ouvir</button>':'<span class="semaudio">Áudio em breve</span>')+'</div>'+
+  return '<div class="cap"><h3>'+esc(nome)+(audioHum.has(c)?'<small class="hum">voz humana · LibriVox</small>':'')+'</h3>'+(tem?'<button class="play" data-play="'+c+'"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> Ouvir</button>':'<span class="semaudio">Áudio em breve</span>')+'</div>'+
   (partes[k]?partes[k].map((v,i)=>'<p class="vv"><sup>'+(i+1)+'</sup>'+esc(v)+'</p>').join(""):'<p class="lead">Não consegui carregar este capítulo. Verifique a internet.</p>')}).join("");
 }
 $("lerBtn").addEventListener("click",()=>{lerDia=cur;go("ler")});
