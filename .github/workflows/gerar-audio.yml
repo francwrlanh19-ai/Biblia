@@ -12,6 +12,7 @@ on:
     paths:
       - 'texto/**'
       - 'build_audio.py'
+      - 'plano-alternado.json'
   workflow_dispatch:
 
 concurrency:

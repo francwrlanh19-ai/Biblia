@@ -241,10 +241,14 @@ def capitulos_da_janela(plano, hoje):
     # Antes de o plano começar, conta a partir do dia 1, para já ter as primeiras semanas.
     d0 = max(0, (hoje - datetime.date(2027, 1, 1)).days)
     quero = set()
-    for d in range(d0 - DIAS_ANTES, d0 + DIAS_DEPOIS + 1):
-        if 0 <= d < 365:
-            a, b = plano[d]
-            quero.update(range(a, b + 1))
+    planos = [[[x] for x in plano]]
+    if os.path.exists("plano-alternado.json"):  # o segundo plano (AT e NT juntos)
+        planos.append(json.load(open("plano-alternado.json", encoding="utf-8")))
+    for p in planos:
+        for d in range(d0 - DIAS_ANTES, d0 + DIAS_DEPOIS + 1):
+            if 0 <= d < 365:
+                for a, b in p[d]:
+                    quero.update(range(a, b + 1))
     return quero
 
 
